@@ -111,6 +111,9 @@ cbindgen --version
 
 # 8. Firefox build (LibreWolf tree, arm32 sysroot)
 phase "configure"
+if ! grep -q '^ac_add_options --host=' "$SRC/build/mozconfig-arm32"; then
+  echo 'ac_add_options --host=x86_64-unknown-linux-gnu' >> "$SRC/build/mozconfig-arm32"
+fi
 cd "$WORK/firefox"
 export MOZCONFIG="$SRC/build/mozconfig-arm32"
 ./mach configure
