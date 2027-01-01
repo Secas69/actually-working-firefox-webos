@@ -6,7 +6,7 @@
 // Master switch. false = the module stays inactive, FFmpeg decodes in software.
 pref("media.webos.ndl.enabled", true);
 
-// Debug switch: keep the software decoder even when NDL is available.
+// Force software decoding even when NDL is available.
 pref("media.webos.ndl.force-software", false);
 
 // Verbose log lines (stderr, "webos-ndl:" prefix).

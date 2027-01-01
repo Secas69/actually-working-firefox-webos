@@ -34,7 +34,7 @@ struct OverlayRect {
   std::string ToString() const;
 };
 
-/* Parses "x y w h [visible]" or "x,y,w,h[,visible]"; visible is 0/1/true/false. */
+/* Parses "x y w h [visible]" or "x,y,w,h[,visible]"; visible is 0/1/true/false/yes/no. */
 bool ParseOverlayRect(const std::string& text, OverlayRect* out);
 
 std::string FormatOverlayRect(const OverlayRect& rect);

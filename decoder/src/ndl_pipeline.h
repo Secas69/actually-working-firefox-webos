@@ -143,9 +143,7 @@ class NdlVideoPipeline final {
   bool initialized_ = false;
   bool loaded_ = false;
   bool load_completed_ = false;
-  bool playing_ = false;
   bool unloaded_ = false;
-  bool end_of_stream_ = false;
   bool error_ = false;
   int error_code_ = 0;
   std::string error_message_;

@@ -140,9 +140,7 @@ bool NdlVideoPipeline::Load(const PipelineConfig& config) {
     std::lock_guard<std::mutex> lock(mutex_);
     loaded_ = false;
     load_completed_ = false;
-    playing_ = false;
     unloaded_ = false;
-    end_of_stream_ = false;
     error_ = false;
     error_code_ = 0;
     error_message_.clear();
@@ -395,17 +393,13 @@ void NdlVideoPipeline::HandleLoadEvent(int type, long long num,
         condition_.notify_all();
         break;
       case NDL_EVENT_PLAYING:
-        playing_ = true;
-        break;
       case NDL_EVENT_PAUSED:
-        playing_ = false;
         break;
       case NDL_EVENT_UNLOADCOMPLETED:
         unloaded_ = true;
         condition_.notify_all();
         break;
       case NDL_EVENT_ENDOFSTREAM:
-        end_of_stream_ = true;
         break;
       case NDL_EVENT_FRAMES_SHOWN:
         if (num > 0) {
