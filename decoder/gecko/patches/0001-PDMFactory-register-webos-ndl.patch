@@ -1,5 +1,4 @@
 diff --git a/dom/media/platforms/PDMFactory.cpp b/dom/media/platforms/PDMFactory.cpp
-index 6af74f9..c593a68 100644
 --- a/dom/media/platforms/PDMFactory.cpp
 +++ b/dom/media/platforms/PDMFactory.cpp
 @@ -53,6 +53,10 @@
@@ -8,7 +7,7 @@ index 6af74f9..c593a68 100644
  #endif
 +
 +#ifdef MOZ_WIDGET_GTK
-+#  include "WebOSNDLDecoderModule.h"
++#  include "webos/WebOSNDLDecoderModule.h"
 +#endif
  #include <functional>
  
