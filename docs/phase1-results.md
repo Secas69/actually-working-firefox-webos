@@ -48,7 +48,7 @@ No device identifiers are recorded here.
   neither path works and pages get software video unless the pipeline is placed
   via ACB.)
 
-## Interface selected for this device: StarfishMediaAPIs + exported video window
+## Interface selected in Phase 1 (to be confirmed on the TV in Phase 2): StarfishMediaAPIs + exported video window
 
 The firmware is expected to provide the same path the WPE port and LG's own
 Chromium use (from the WPE sources; to be confirmed on this TV):

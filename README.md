@@ -5,7 +5,7 @@ TV's media pipeline (`StarfishMediaAPIs` with an exported video window, per
 `docs/phase1-results.md`) instead of CPU decoding.
 
 Target device: LG OLED TV (2021), webOS 6.3.2, glibc 2.28, 32-bit ARMv7 softfp,
-2.6 GB RAM. Other webOS 5/6/25 TVs are intended to work the same way as far as
+2.6 GB RAM. Other webOS 5 or newer TVs (webOS 5, 6 and 22-26) are intended to work the same way as far as
 the underlying Firefox port allows; webOS 3.x/4.x compositors lack
 `wl_webos_foreign` video windows (and NDL v2), so hardware video is not
 available there.
