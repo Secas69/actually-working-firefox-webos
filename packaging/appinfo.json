@@ -5,7 +5,7 @@
   "type": "native",
   "main": "geckotv",
   "title": "Firefox",
-  "appDescription": "Firefox ESR 153 for webOS TV with NDL hardware decoding.",
+  "appDescription": "Firefox ESR 153 for webOS TV with hardware video decoding.",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
   "iconColor": "#12343b",

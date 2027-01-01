@@ -38,21 +38,26 @@ No device identifiers are recorded here.
 * `NDL_DirectMediaLoad` then ends the process (observed: demo exits
   immediately after Load starts with status 0, no pipeline events, no error
   return).
-* The WPE WebKit port (`sostk/webos-wpe-browser`) documents why it does not
-  use NDL DirectMedia for browser video: "NDL's video is bound to the app's
-  main window instead, which cut our page layer out under the UI."
+* The WPE WebKit port (`sostk/webos-wpe-browser`) uses the exported video
+  window path as its main route for browser video and documents why NDL
+  DirectMedia is not used for it: "NDL's video is bound to the app's main
+  window instead, which cut our page layer out under the UI." (NDL v2 remains
+  only a fallback there when the compositor has no video window.)
 
-## Interface that works on this device: StarfishMediaAPIs + exported video window
+## Interface selected for this device: StarfishMediaAPIs + exported video window
 
-The firmware provides the same path the WPE port and LG's own Chromium use:
+The firmware provides the same path the WPE port and LG's own Chromium use
+(from the WPE sources; to be confirmed on this TV):
 
 * `/usr/lib/libplayerAPIs.so.1` - C++ class `StarfishMediaAPIs` (LG
-  buffer-feed media pipeline, webOS 3.4+). Method `Load(const char* payload,
-  callback, userdata)` with a JSON payload, `Feed(...)` for access units,
-  `Unload`/`Flush`/pause and status callbacks.
+  buffer-feed media pipeline, webOS 3.4+; `Feed` uses the old refcounted
+  string ABI on webOS 3.x and the C++11 `std::string` ABI from webOS 4 on).
+  Method `Load(const char* payload, callback, userdata)` with a JSON payload,
+  `Feed(...)` for access units, `Play`/`Pause`/`flush`/`Unload` and status
+  callbacks.
 * The compositor offers `wl_webos_foreign` v1. On the page's Wayland surface
   an exported video window is created with
-  `wl_webos_foreign_export_element(surface, WL_WEBOS_FOREIGN_WEBOS_EXPORTED_TYPE_VIDEO_OBJECT)`;
+  `wl_webos_foreign_export_element(foreign, surface, WL_WEBOS_FOREIGN_WEBOS_EXPORTED_TYPE_VIDEO_OBJECT)`;
   its id arrives with the `window_id_assigned` event.
 * The id is passed as `option.windowId` inside the Starfish `Load` payload
   (`mediaTransportType: BUFFERSTREAM`, `format: RAW`, codec
@@ -64,15 +69,15 @@ The firmware provides the same path the WPE port and LG's own Chromium use:
   hole stays on top. A separate transparent-hole handshake through files is
   not needed with this path.
 * ABI notes from the WPE sources: the firmware's `StarfishMediaAPIs` object is
-  larger than the header declares (allocate a 64 KB aligned block, never free
-  it); `Feed` returns a C++11 `std::string` on webOS 4+ and a refcounted
-  `OldString` on 3.x; `setHdrInfo`, `setAudioMute`, `setVolume`,
+  larger than the header declares (allocate a 64 KiB block with 16-byte
+  alignment, never free it); `setHdrInfo`, `setAudioMute`, `setVolume`,
   `getMaxVideoResolution` are optional per firmware and must be looked up with
   `dlsym`.
 * Envelope rule from the WPE sources (to be re-measured on this TV): H.264
-  streams that fit FHD are declared 1920x1088, larger ones up to the media
-  resource calculator limit (reported 4096x2304); HEVC declared up to its
-  calculator limit; max frame rate 30 for H.264 unless > 30 fps, otherwise 60.
+  streams that fit FHD (width <= 1920, height <= 1088) are declared 1920x1080,
+  larger ones and other codecs (HEVC etc.) up to the media resource calculator
+  limit (reported 4096x2304 for H.264); max frame rate is 30 for H.264 up to
+  30.5 fps, otherwise 60 (60 for all other codecs).
 
 ## Gate decisions from Phase 1
 
@@ -90,6 +95,8 @@ The firmware provides the same path the WPE port and LG's own Chromium use:
 4. **One video pipeline per app**: `Load` per codec/resolution change,
    `Unload` on stop; only one active video pipeline at a time.
 
-References in `tools/refs/sostk-webos-wpe-browser.tar.gz`:
-`engine/webos-backend/wpebackend-webos.c` (video window open/place/close) and
-`browser/lg_media_player.cpp` (Starfish payload, Feed, events).
+References in the local archive `tools/refs/sostk-webos-wpe-browser.tar.gz` (in
+the project workspace, not tracked in this repository; archive root
+`webos-wpe-browser-main/`): `engine/webos-backend/wpebackend-webos.c` (video
+window open/place/close) and `browser/lg_media_player.cpp` (Starfish payload,
+Feed, events).

@@ -1,8 +1,9 @@
 # Build recipe (outline, completed in Phase 2)
 
-Builds Firefox ESR 153 for webOS TV with the NDL decoder module. Everything is
-built on a Linux x86_64 host (native Linux, WSL2 or a container); nothing is
-built on the repository checkout itself.
+Builds Firefox ESR 153 for webOS TV with the webOS hardware video decoder
+module (reworked to `StarfishMediaAPIs` + exported video window per Phase 1, see
+`docs/plan.md`). Everything is built on a Linux x86_64 host (native Linux, WSL2
+or a container); nothing is built on the repository checkout itself.
 
 ## Host requirements
 

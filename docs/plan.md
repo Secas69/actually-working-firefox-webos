@@ -7,7 +7,9 @@ repository.
 ## Requirements (fixed)
 
 1. **4K video streaming must run smoothly using hardware decoding** - video is
-   decoded and displayed by the TV's NDL hardware video pipeline, not the CPU.
+   decoded and displayed by the TV's hardware video pipeline
+   (`StarfishMediaAPIs` with an exported `wl_webos_foreign` video window since
+   Phase 1; see `docs/phase1-results.md`), not the CPU.
 2. **Native panel resolution by default** - the browser window uses the panel
    resolution of the TV.
 3. **Dark mode by default.**
@@ -32,8 +34,9 @@ repository.
 * Native test app with `ndl_demo` ran in a launched app context.
 * Result: NDL DirectMedia needs an SDL exported window, which fails in a
   windowless native app, and `NDL_DirectMediaLoad` aborts the process; the WPE
-  port also avoids it (binds video to the app's main window and cuts page
-  layers).
+  port's main video route likewise uses an exported video window because NDL
+  DirectMedia is bound to the app's main window and cuts page layers (NDL v2
+  remains only a fallback there).
 * Working interface on the device: `StarfishMediaAPIs` (`libplayerAPIs.so.1`)
   with an exported video window id from `wl_webos_foreign` on the page's
   surface; the compositor punches the video through below the page surface.
@@ -49,9 +52,13 @@ repository.
   + exported video window (`wl_webos_foreign`) instead of NDL DirectMedia;
   video rectangle from the Gecko overlay reported as the exported window's
   destination region.
-* Build the adapter library with the keyboard/frame/timeout fixes and the
-  hole patch; place it as `libwayland-client.so.0` in the runtime.
-* Add the minimal FFmpeg 6.1.2 runtime libraries (audio decoding stays FFmpeg).
+* Build the adapter library with the keyboard/frame/timeout fixes and
+  `wl_webos_foreign` exported video window support (the transparent-hole patch
+  stays only as a fallback per Phase 1); place it as `libwayland-client.so.0`
+  in the runtime.
+* Add the minimal FFmpeg 6.1.2 runtime libraries (FFmpeg audio decoder stays as
+  fallback and for codecs Starfish does not carry; Starfish audio decision per
+  Phase 1 gate 3).
 * Package the IPK (new app id `de.secas69.firefox`).
 
 ### Phase 3 - packaged defaults
@@ -63,7 +70,9 @@ repository.
 * DuckDuckGo and uBlock Origin policies (`packaging/policies.json`).
   Gate: whether ESR 153 still allows the signed MV2 XPI of uBlock Origin from
   addons.mozilla.org; fallback is a locally bundled XPI or uBlock Origin Lite.
-* `env` template with `WEBOS_NDL_HOLE`, `WEBOS_NDL_AREA`.
+* `env` template: window size override and media logging; the
+  `WEBOS_NDL_HOLE`/`WEBOS_NDL_AREA` entries are dropped with the decoder
+  rework (the exported window region defines the video rectangle).
 
 ### Phase 4 - punch-through integration
 
@@ -93,8 +102,8 @@ repository.
 * Defaults: dark mode, DuckDuckGo, uBlock Origin blocks ads, bookmarks toolbar
   visible, panel resolution detected.
 * Stability: 30 minutes streaming, app/TV restarts, no freeze/black screen.
-* Fallbacks: `media.webos.ndl.enabled=false` uses FFmpeg; missing NDL device
-  does not crash.
+* Fallbacks: `media.webos.ndl.enabled=false` uses FFmpeg; missing
+  `libplayerAPIs.so.1` or no exported video window does not crash.
 
 ### Phase 7 - maintenance
 
