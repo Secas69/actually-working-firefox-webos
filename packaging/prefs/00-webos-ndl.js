@@ -1,4 +1,6 @@
-// Prefs of the WebOS NDL hardware video decoder (dom/media/platforms/webos).
+// Prefs of the WebOS NDL hardware video decoder (dom/media/platforms/webos;
+// current NDL DirectMedia implementation - StarfishMediaAPIs rework is Phase 2,
+// see docs/phase1-results.md).
 // The authoritative defaults live in modules/libpref/init/StaticPrefList.yaml
 // (patch 0002); copy this file into <runtime>/defaults/pref/ to change them in
 // an installed build without rebuilding.

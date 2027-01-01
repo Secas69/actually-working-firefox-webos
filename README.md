@@ -5,8 +5,10 @@ TV's media pipeline (`StarfishMediaAPIs` with an exported video window, per
 `docs/phase1-results.md`) instead of CPU decoding.
 
 Target device: LG OLED TV (2021), webOS 6.3.2, glibc 2.28, 32-bit ARMv7 softfp,
-2.6 GB RAM. Other webOS 4/5/6/25 TVs are intended to work the same way as far
-as the underlying Firefox port allows.
+2.6 GB RAM. Other webOS 5/6/25 TVs are intended to work the same way as far as
+the underlying Firefox port allows; webOS 3.x/4.x compositors lack
+`wl_webos_foreign` video windows (and NDL v2), so hardware video is not
+available there.
 
 ## Installation (webOS Homebrew Channel)
 
@@ -62,7 +64,8 @@ tracked in `docs/plan.md`:
 
 1. Phase 2: Firefox build with the decoder reworked from NDL DirectMedia to
    `StarfishMediaAPIs` (`libplayerAPIs.so.1`) with an exported video window
-   (`wl_webos_foreign`), as found in Phase 1, and with the patched adapter.
+   (`wl_webos_foreign`), selected in Phase 1 (to be confirmed on the TV in
+   Phase 2), and with the patched adapter.
 2. Verification of the punch-through rectangle (compositor punches the video
    plane through below the page surface and keeps page layers above it).
 3. Release pipeline, entry in the Homebrew index, acceptance tests on the TV.
@@ -70,10 +73,10 @@ tracked in `docs/plan.md`:
 ## Notes
 
 * Gecko is built without link dependencies on LG libraries; the decoder's
-  media library (`libplayerAPIs.so.1` after the Phase 1 rework,
-  `libNDL_directmedia.so.1` as fallback) is loaded with `dlopen` at runtime and
-  the decoder module stays inactive (FFmpeg software fallback) when the TV does
-  not provide it.
+  media library (`libNDL_directmedia.so.1` until the Phase 2 rework,
+  `libplayerAPIs.so.1` after it) is loaded with `dlopen` at runtime and the
+  decoder module stays inactive (FFmpeg software fallback) when the TV does not
+  provide it.
 * Software fallback: `user_pref("media.webos.ndl.enabled", false);` in
   `<app>/profile/user.js` (or set `pref("media.webos.ndl.enabled", false);` in
   a pref file under `<runtime>/defaults/pref/`).

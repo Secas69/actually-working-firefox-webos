@@ -13,3 +13,5 @@ __pycache__/
 /env
 /profile/
 *.xpi
+/tools/refs/
+/wpe/

@@ -18,8 +18,8 @@ or a container); nothing is built on the repository checkout itself.
 ## Steps
 
 1. Fetch Gecko ESR 153 and the community webOS port into a work directory.
-2. Copy this repository's decoder submodule module into the Gecko tree and
-   apply the decoder patches:
+2. Copy the decoder module from this repository's submodule into the Gecko
+   tree and apply the decoder patches:
    `third_party/webos-gecko-ndl-decoder/scripts/apply-to-gecko.sh <gecko tree>`.
 3. Apply the adapter patches from `adapter/` and rebuild the Wayland adapter
    library (`libwayland-client.so.0`) for ARMv7 softfp.

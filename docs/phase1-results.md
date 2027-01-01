@@ -9,8 +9,9 @@ No device identifiers are recorded here.
   packaged as a native test app (`de.secas69.ndltest`, launcher script sets
   `APPID`, `WAYLAND_DISPLAY=wayland-0`, `XDG_RUNTIME_DIR=/tmp/xdg`) and started
   through the application manager, because NDL refuses to work from a plain
-  shell: from SSH `NDL_DirectMediaLoad` blocks, inside a launched app it
-  returns.
+  shell: from SSH `NDL_DirectMediaLoad` blocks; inside a launched app
+  `NDL_DirectMediaInit` returns 0, but `NDL_DirectMediaLoad` ends the process
+  (see below).
 * IPK note: the `ar` member names must not carry a trailing slash. An IPK
   written with GNU `ar` defaults (`control.tar.gz/`) fails package verification
   (`ipk verified failed`, errorCode -5); writing the ar headers by hand with
@@ -41,13 +42,16 @@ No device identifiers are recorded here.
 * The WPE WebKit port (`sostk/webos-wpe-browser`) uses the exported video
   window path as its main route for browser video and documents why NDL
   DirectMedia is not used for it: "NDL's video is bound to the app's main
-  window instead, which cut our page layer out under the UI." (NDL v2 remains
-  only a fallback there when the compositor has no video window.)
+  window instead, which cut our page layer out under the UI." (NDL v2, a
+  webOS 5+ API, remains only a fallback there when no video window id is
+  available; on webOS 3.x/4.x, which have neither video windows nor NDL v2,
+  neither path works and pages get software video unless the pipeline is placed
+  via ACB.)
 
 ## Interface selected for this device: StarfishMediaAPIs + exported video window
 
-The firmware provides the same path the WPE port and LG's own Chromium use
-(from the WPE sources; to be confirmed on this TV):
+The firmware is expected to provide the same path the WPE port and LG's own
+Chromium use (from the WPE sources; to be confirmed on this TV):
 
 * `/usr/lib/libplayerAPIs.so.1` - C++ class `StarfishMediaAPIs` (LG
   buffer-feed media pipeline, webOS 3.4+; `Feed` uses the old refcounted
@@ -70,9 +74,13 @@ The firmware provides the same path the WPE port and LG's own Chromium use
   not needed with this path.
 * ABI notes from the WPE sources: the firmware's `StarfishMediaAPIs` object is
   larger than the header declares (allocate a 64 KiB block with 16-byte
-  alignment, never free it); `setHdrInfo`, `setAudioMute`, `setVolume`,
-  `getMaxVideoResolution` are optional per firmware and must be looked up with
-  `dlsym`.
+  alignment, never free it); `Feed`
+  (`_ZN17StarfishMediaAPIs4FeedB5cxx11EPKc` on webOS 4+, old-string
+  `_ZN17StarfishMediaAPIs4FeedEPKc` on webOS 3.x, its result freed with the
+  TV's libstdc++ `_ZNSsD1Ev`), `setHdrInfo`, `setAudioMute`, `setVolume` and
+  `smp::util::getMaxVideoResolution` (codec by value up to webOS 25,
+  `const std::string &` on webOS 26) vary or are missing per firmware and must
+  be looked up with `dlsym`.
 * Envelope rule from the WPE sources (to be re-measured on this TV): H.264
   streams that fit FHD (width <= 1920, height <= 1088) are declared 1920x1080,
   larger ones and other codecs (HEVC etc.) up to the media resource calculator
@@ -95,8 +103,8 @@ The firmware provides the same path the WPE port and LG's own Chromium use
 4. **One video pipeline per app**: `Load` per codec/resolution change,
    `Unload` on stop; only one active video pipeline at a time.
 
-References in the local archive `tools/refs/sostk-webos-wpe-browser.tar.gz` (in
-the project workspace, not tracked in this repository; archive root
-`webos-wpe-browser-main/`): `engine/webos-backend/wpebackend-webos.c` (video
-window open/place/close) and `browser/lg_media_player.cpp` (Starfish payload,
-Feed, events).
+References in the local archive `../tools/refs/sostk-webos-wpe-browser.tar.gz`
+(in the project workspace, `../tools/refs/` relative to this repository, not
+tracked here; archive root `webos-wpe-browser-main/`):
+`engine/webos-backend/wpebackend-webos.c` (video window open/place/close) and
+`browser/lg_media_player.cpp` (Starfish payload, Feed, events).

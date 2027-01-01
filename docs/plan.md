@@ -8,8 +8,8 @@ repository.
 
 1. **4K video streaming must run smoothly using hardware decoding** - video is
    decoded and displayed by the TV's hardware video pipeline
-   (`StarfishMediaAPIs` with an exported `wl_webos_foreign` video window since
-   Phase 1; see `docs/phase1-results.md`), not the CPU.
+   (`StarfishMediaAPIs` with an exported `wl_webos_foreign` video window, the
+   interface selected in Phase 1; see `docs/phase1-results.md`), not the CPU.
 2. **Native panel resolution by default** - the browser window uses the panel
    resolution of the TV.
 3. **Dark mode by default.**
@@ -37,9 +37,10 @@ repository.
   port's main video route likewise uses an exported video window because NDL
   DirectMedia is bound to the app's main window and cuts page layers (NDL v2
   remains only a fallback there).
-* Working interface on the device: `StarfishMediaAPIs` (`libplayerAPIs.so.1`)
-  with an exported video window id from `wl_webos_foreign` on the page's
-  surface; the compositor punches the video through below the page surface.
+* Selected interface (from the WPE sources; to be confirmed on this TV in
+  Phase 2): `StarfishMediaAPIs` (`libplayerAPIs.so.1`) with an exported video
+  window id from `wl_webos_foreign` on the page's surface; the compositor is
+  expected to punch the video through below the page surface.
 * Gate: decoder module must be reworked from NDL DirectMedia to
   StarfishMediaAPIs + exported window; the transparent-hole file exchange
   becomes obsolete (the exported window region defines the video rectangle).
