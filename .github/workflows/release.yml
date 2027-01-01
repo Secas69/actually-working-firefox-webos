@@ -30,12 +30,19 @@ jobs:
             /usr/local/share/powershell /usr/share/miniconda || true
           sudo docker image prune -af || true
 
-      - name: Redirect /work and /src to the large disk
+      - name: Redirect /work and /src to the large disk, add swap
         run: |
           df -h / /mnt 2>/dev/null || df -h /
           sudo mkdir -p /mnt/work /mnt/src
           sudo ln -sfn /mnt/work /work
           sudo ln -sfn /mnt/src /src
+          if [ ! -f /mnt/swapfile ]; then
+            sudo fallocate -l 8G /mnt/swapfile || sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=8192
+            sudo chmod 600 /mnt/swapfile
+            sudo mkswap /mnt/swapfile
+            sudo swapon /mnt/swapfile || true
+          fi
+          free -m
 
       - name: Install build packages
         run: |
