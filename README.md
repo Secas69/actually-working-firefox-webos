@@ -14,9 +14,12 @@ available there.
 
 ## Installation (webOS Homebrew Channel)
 
-The app is published through the Homebrew repository index (manual
-`apps.txt` entry in `Secas69/Secas69.github.io` pointing to this repository's
-release `apps.json`; the release itself is built by GitHub Actions):
+The app is published through the Homebrew repository index
+(`https://secas69.github.io/apps.json`, which aggregates the release
+`apps.json` of this repository through `apps.txt` in
+`Secas69/Secas69.github.io`) and the release asset itself
+(`https://github.com/Secas69/actually-working-firefox-webos/releases/latest/download/apps.json`).
+Releases are built and published by GitHub Actions:
 
 ```
 https://secas69.github.io/apps.json
@@ -28,7 +31,7 @@ refresh the app list -> install **LibreWolf**.
 ## What the build is configured to ship with
 
 Target configuration (defaults live in `packaging/`, no manual setup on the TV;
-no release has been published yet, see Status):
+releases are built and published by GitHub Actions, see Status):
 
 * **4K video with hardware decoding (target)**: video streams are to be
   decoded and drawn by the TV's hardware video plane through
