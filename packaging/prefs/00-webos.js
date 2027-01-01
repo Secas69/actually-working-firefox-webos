@@ -17,7 +17,7 @@ pref("browser.toolbars.bookmarks.visibility", "always");
 // - no "restore session" prompt after a crash or kill, no multi-window restore
 // - links and window.open stay in the same window (a second toplevel window is
 //   not supported by the flat-mode compositor adapter)
-// - popups during page load are blocked
+// - popups during page load are blocked (Firefox default, kept explicitly)
 pref("browser.sessionstore.resume_from_crash", false);
 pref("browser.sessionstore.max_windows_undo", 0);
 pref("browser.startup.page", 0);

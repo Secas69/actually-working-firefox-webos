@@ -10,3 +10,6 @@
 *.log
 tests/build/
 __pycache__/
+/env
+/profile/
+*.xpi

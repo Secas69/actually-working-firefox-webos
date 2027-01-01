@@ -1,15 +1,19 @@
 # Third-party notices
 
-This repository (AGPL-3.0, see `LICENSE`) contains and/or depends on:
+This repository is licensed under AGPL-3.0-or-later (see `LICENSE`). It
+contains and/or depends on:
 
 1. **webos-gecko-ndl-decoder** (git submodule, `third_party/webos-gecko-ndl-decoder`)
    - NDL DirectMedia hardware video decoder layer and Gecko platform decoder
      module, own repository: <https://github.com/Secas69/webos-gecko-ndl-decoder>
-   - Licence: GNU Affero General Public License v3.0.
+   - Licence: GNU Affero General Public License v3.0 or later
+     (SPDX: AGPL-3.0-or-later).
 
 2. **Firefox / Gecko ESR 153** - <https://www.mozilla.org/firefox/>
    - Licence: Mozilla Public License 2.0. Gecko is compiled at build time from
      the official source tree and is not stored in this repository.
+   - Firefox is a trademark of the Mozilla Foundation. This project is not
+     affiliated with or endorsed by Mozilla.
 
 3. **Community port `webos-firefox`** (webOS launcher/adapter and build scripts)
    - Source: <https://github.com/gprot42/webos-firefox>
@@ -20,11 +24,14 @@ This repository (AGPL-3.0, see `LICENSE`) contains and/or depends on:
 
 4. **NDL DirectMedia headers** (reverse-engineered API declarations, used by the
    decoder submodule) - from <https://github.com/webosbrew/tv-native-apis>,
-   released under the Unlicense.
+   released under the Unlicense (the upstream repository is archived; the
+   successor is <https://github.com/webos-userland/webos-userland>).
 
 5. **Minimal FFmpeg 6.1.2 build** (H.264, AAC, MP3 decoders only) - compiled at
    build time from <https://ffmpeg.org>, licence LGPL-2.1+ with the build
-   options used (no GPL components enabled).
+   options used (no GPL components enabled). The package redistributes FFmpeg
+   binaries under LGPL-2.1+; its licence text and source offer must be included
+   in the release (Phase 5).
 
 6. **uBlock Origin** (browser extension, GPL-3.0) - installed from
    addons.mozilla.org by Firefox via enterprise policy; not part of this

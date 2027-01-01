@@ -9,7 +9,8 @@ as the underlying Firefox port allows.
 
 ## Installation (webOS Homebrew Channel)
 
-The app is published through the Homebrew repository index:
+The app is planned to be published through the Homebrew repository index
+(Phase 5; no release has been published yet):
 
 ```
 https://secas69.github.io/apps.json
@@ -41,12 +42,12 @@ Defaults are part of the package (`packaging/`), no manual setup on the TV:
 |---|---|
 | `packaging/` | Files that go into the installed app: `appinfo.json`, default prefs (`prefs/`), enterprise policies (`policies.json`), `env.template` |
 | `build/` | Build recipe (Firefox ESR 153 + runtime + IPK). Details are filled in with the build integration work |
-| `patches/` | Patches for Gecko and the webOS Wayland adapter |
-| `adapter/` | Sources and patches for the webOS adapter library (`libwayland-client.so.0` replacement) |
-| `third_party/webos-gecko-ndl-decoder` | Git submodule: NDL hardware video decoder for Gecko (AGPL-3.0) |
+| `patches/` | Placeholder for patches kept in this repository; Gecko patches live in the decoder submodule (`gecko/patches/`), adapter patches in `adapter/` |
+| `adapter/` | Patches for the webOS adapter library (`libwayland-client.so.0` replacement); the adapter sources are not redistributed (patch files are added in Phase 2) |
+| `third_party/webos-gecko-ndl-decoder` | Git submodule: NDL hardware video decoder for Gecko (AGPL-3.0-or-later) |
 | `tools/` | Release tooling (manifest, `apps.json`, checksums) |
 | `docs/` | Project plan and requirements |
-| `LICENSE` | AGPL-3.0 (this project). Gecko and third-party parts keep their own licences, see `NOTICE.md` |
+| `LICENSE` | AGPL-3.0-or-later (this project). Gecko and third-party parts keep their own licences, see `NOTICE.md` |
 
 ## Status
 

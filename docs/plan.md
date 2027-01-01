@@ -21,7 +21,7 @@ repository.
 
 ### Phase 0 - repository and packaging scaffolding (done)
 
-* New repository `Secas69/actually-working-firefox-webos`, AGPL-3.0.
+* New repository `Secas69/actually-working-firefox-webos`, AGPL-3.0-or-later.
 * Layout: `packaging/`, `build/`, `patches/`, `adapter/`, `tools/`, `docs/`.
 * Decoder as git submodule (pinned commit).
 * Package defaults: `appinfo.json`, `prefs/00-webos.js`, `prefs/00-webos-ndl.js`,
@@ -33,8 +33,10 @@ repository.
   app, because NDL requires foreground app state and a window.
 * Measure: 1080p50/60 H.264, 4K H.264/HEVC limits, PTS unit, pacing with
   `--pace`, queue depth, flush behaviour.
-* Gate: which codecs `SupportsMimeType` enables (H.264 limit reported by the
-  media resource calculator vs. HEVC).
+* Gate: confirm the `SupportsMimeType` behaviour from the decoder repository
+  (H.264 is always enabled, clamped by the media resource calculator limits or
+  3840x2160; HEVC only when the calculator reports limits; VP9/AV1 disabled)
+  and the real playback limits (4K H.264/HEVC) on the device.
 
 ### Phase 2 - browser build with decoder
 
@@ -68,7 +70,7 @@ repository.
 
 ### Phase 5 - release pipeline and Homebrew index
 
-* Release tooling: IPK, manifest (`ipkUrl`, `sha256`, `ipkSize`,
+* Release tooling: IPK, manifest (`ipkUrl`, `ipkHash.sha256`, `ipkSize`,
   `installedSize`), `apps.json`, GitHub release `v1.0.0`.
 * `Secas69/Secas69.github.io/apps.txt`: point to the new repository's release
   index.
