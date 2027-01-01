@@ -4,7 +4,8 @@
 // an installed build without rebuilding.
 
 // Master switch. false = the module stays inactive, FFmpeg decodes in software.
-pref("media.webos.ndl.enabled", true);
+// Disabled by default until the Phase 1 decoder rework (StarfishMediaAPIs) lands.
+pref("media.webos.ndl.enabled", false);
 
 // Force software decoding even when NDL is available.
 pref("media.webos.ndl.force-software", false);

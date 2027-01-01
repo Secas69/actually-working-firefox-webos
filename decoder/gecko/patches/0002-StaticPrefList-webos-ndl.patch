@@ -10,7 +10,7 @@ index b42d260..c0baf5d 100644
 +# WebOS NDL hardware video decoder (dom/media/platforms/webos).
 +- name: media.webos.ndl.enabled
 +  type: RelaxedAtomicBool
-+  value: true
++  value: false
 +  mirror: always
 +
 +- name: media.webos.ndl.force-software

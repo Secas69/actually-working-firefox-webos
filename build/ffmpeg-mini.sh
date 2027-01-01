@@ -1,7 +1,8 @@
 #!/bin/bash
 # Minimal FFmpeg 6.1.2 for the runtime: H.264, AAC, MP3 decoders only.
-# Firefox (libmozavcodec) dlopens libavcodec.so.60 for audio (and software
-# video fallback). Cross compiled for ARMv7 softfp against the armel sysroot.
+# Firefox' FFmpegRuntimeLinker dlopens libavcodec.so.60 for audio (and
+# software video fallback). Cross compiled for ARMv7 softfp against the armel
+# sysroot.
 set -euo pipefail
 
 SR=${SR:-/work/sysroot-armel}
@@ -9,7 +10,9 @@ OUT=${OUT:-/work/app/firefox-runtime}
 V=6.1.2
 W=$(mktemp -d)
 cd "$W"
+FFMPEG_SHA256=3b624649725ecdc565c903ca6643d41f33bd49239922e45c9b1442c63dca4e38
 curl -fsSL -o ff.tar.xz "https://ffmpeg.org/releases/ffmpeg-$V.tar.xz"
+echo "$FFMPEG_SHA256  ff.tar.xz" | sha256sum -c -
 tar xf ff.tar.xz
 cd "ffmpeg-$V"
 

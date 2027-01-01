@@ -32,6 +32,10 @@ def ar_header(name: str, size: int) -> bytes:
     return header
 
 
+SKIP_NAMES = {".DS_Store", "env", "marionette", "wayland-debug"}
+SKIP_SUFFIXES = {".log"}
+
+
 def add_tree(tar: tarfile.TarFile, root: Path, prefix: str) -> int:
     total = 0
     def walk(dir_path: Path, arc: str):
@@ -45,7 +49,11 @@ def add_tree(tar: tarfile.TarFile, root: Path, prefix: str) -> int:
         for child in sorted(dir_path.iterdir()):
             rel = child.relative_to(root).as_posix()
             arc_child = f"{prefix}/{rel}"
-            if child.is_dir() and not child.is_symlink():
+            if child.name in SKIP_NAMES or ".bak" in child.name:
+                continue
+            if child.suffix in SKIP_SUFFIXES:
+                continue
+            if child.is_dir():
                 walk(child, arc_child)
             elif child.is_symlink() and not child.exists():
                 continue
@@ -76,6 +84,22 @@ def main() -> int:
     data_buf = io.BytesIO()
     installed = 0
     with tarfile.open(fileobj=data_buf, mode="w") as tar:
+        now = int(time.time())
+        # Parent directories and the package registry entry
+        # (usr/palm/packages/<id>/packageinfo.json), as ares-package writes it.
+        for d in ("usr", "usr/palm", "usr/palm/applications",
+                  "usr/palm/packages", f"usr/palm/packages/{app_id}"):
+            ti = tarfile.TarInfo(d)
+            ti.type = tarfile.DIRTYPE
+            ti.mode = 0o755
+            ti.mtime = now
+            tar.addfile(ti)
+        pkg = (json.dumps({"id": app_id, "version": version, "app": app_id}, indent=2) + "\n").encode()
+        ti = tarfile.TarInfo(f"usr/palm/packages/{app_id}/packageinfo.json")
+        ti.size = len(pkg)
+        ti.mode = 0o644
+        ti.mtime = now
+        tar.addfile(ti, io.BytesIO(pkg))
         installed = add_tree(tar, app, f"usr/palm/applications/{app_id}")
     data_gz = gzip.compress(data_buf.getvalue(), mtime=0)
 

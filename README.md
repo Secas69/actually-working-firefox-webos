@@ -49,11 +49,11 @@ no release has been published yet, see Status):
 | Path | Content |
 |---|---|
 | `packaging/` | Files that go into the installed app: `appinfo.json`, default prefs (`prefs/`), enterprise policies (`policies.json`), `env.template` |
-| `build/` | Build recipe (Firefox ESR 153 + runtime + IPK). Details are filled in with the build integration work |
+| `build/` | Build recipe (`build/build.sh`) and GitHub Actions workflow (`.github/workflows/release.yml`) |
 | `patches/` | Placeholder for patches kept in this repository; Gecko patches live in `decoder/gecko/patches/`, adapter patches in `adapter/` |
-| `adapter/` | Patches for the webOS adapter library (`libwayland-client.so.0` replacement); the adapter sources are not redistributed (patch files are added in Phase 2) |
+| `adapter/` | Patches for the webOS adapter library (`libwayland-client.so.0` replacement), applied at build time; the adapter sources are not redistributed |
 | `decoder/` | Hardware video decoder for Gecko (AGPL-3.0-or-later), in-tree copy of `Secas69/webos-gecko-ndl-decoder`; NDL DirectMedia implementation to be reworked to `StarfishMediaAPIs` in Phase 2 |
-| `tools/` | Release tooling (manifest, `apps.json`, checksums) |
+| `tools/` | Reserved for helper scripts (placeholder); release scripts live in `build/` (`pack-ipk.py`, `make-release-artifacts.py`) |
 | `docs/` | Project plan, requirements, Phase 1 device results |
 | `LICENSE` | AGPL-3.0-or-later (this project). LibreWolf, Gecko and third-party parts keep their own licences, see `NOTICE.md` |
 

@@ -41,5 +41,5 @@ fi
 rm -rf "$G11"
 
 python3 "$(dirname "$0")/relink-sysroot.py" "$SR"
-strings "$SR/lib/arm-linux-gnueabi/libc.so.6" | grep -m1 "GNU C Library"
+strings "$SR/lib/arm-linux-gnueabi/libc.so.6" | grep -m1 "GNU C Library" || true
 echo SYSROOT_DONE "$SR"

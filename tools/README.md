@@ -1,6 +1,6 @@
 # Tools
 
-Release tooling (added in Phase 5):
+Release tooling (implemented in `build/make-release-artifacts.py`; see `build/README.md`):
 
 * build the Homebrew manifest (`<id>.manifest.json`) from the IPK: `ipkUrl`,
   `ipkHash.sha256`, `ipkSize`, `installedSize`, `rootRequired`, `sourceUrl`

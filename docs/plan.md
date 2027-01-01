@@ -93,8 +93,8 @@ repository.
 
 ### Phase 5 - release pipeline and Homebrew index
 
-* Release tooling: IPK, manifest (`ipkUrl`, `ipkHash.sha256`, `ipkSize`,
-  `installedSize`), `apps.json`, GitHub release `v1.0.0`; produced by
+* Release tooling: IPK, manifest (`ipkUrl`, `ipkHash.sha256`, `ipkSize`;
+  extra key `installedSize`), `apps.json`, GitHub release `v1.0.0`; produced by
   `.github/workflows/release.yml` on tag push or manual dispatch.
 * `Secas69/Secas69.github.io/apps.txt`: point to the new repository's release
   index.

@@ -12,14 +12,29 @@ TAG=${TAG:-v1.0.0}
 REPO_FULL=${GITHUB_REPOSITORY:-Secas69/actually-working-firefox-webos}
 BRANCH=${BRANCH:-main}
 OUT="$REPO_ROOT/out"
+APP_ID=de.secas69.librewolf
+PORT_ID=com.github.gprot42.geckotv
 
 PORT_URL=https://github.com/gprot42/webos-firefox.git
 PORT_COMMIT=0e2693762504ddc9a482647d2b3b55baee7138c8
 NC4_URL=https://github.com/openlgtv/buildroot-nc4/releases/download/2026.11-webos/arm-webos-linux-gnueabi_sdk-buildroot-x86_64.tar.gz
+NC4_SHA256=6037927d651a0ee7721337af5ee23f015cde5cfac298cd457db9d5f3df6c56f6
 LW_URL=https://codeberg.org/api/packages/librewolf/generic/librewolf-source/153.0.3-1/librewolf-153.0.3-1.source.tar.gz
 LW_SHA256=ab4283ce8eb6765e9df0f4586b2f4fb0a05de186398f2b944f6f5c791541321f
 
 phase() { echo; echo "===== $(date -Is) $* ====="; }
+apply_patch_series() {
+    local dir=$1; shift
+    cd "$dir"
+    for p in "$@"; do
+        echo "-- $(basename "$p")"
+        if ! patch -p1 --forward --no-backup-if-mismatch < "$p"; then
+            patch -p1 --reverse --dry-run < "$p" >/dev/null 2>&1 \
+                || { echo "PATCH DOES NOT APPLY: $p" >&2; exit 1; }
+            echo "   already applied"
+        fi
+    done
+}
 mkdir -p "$WORK" "$SRC" "$OUT"
 df -h / "$WORK" | tail -2
 
@@ -34,6 +49,7 @@ phase "port $PORT_COMMIT"
 if [ ! -d "$SRC/.git" ]; then
   git clone "$PORT_URL" "$SRC"
 fi
+git -C "$SRC" fetch -q origin "$PORT_COMMIT" || true
 git -C "$SRC" checkout -q "$PORT_COMMIT"
 
 # 3. buildroot-nc4 SDK (prebuilt) for the webOS launcher
@@ -41,9 +57,13 @@ phase "nc4 sdk"
 if [ ! -x "$WORK/nc4/out/host/bin/arm-webos-linux-gnueabi-gcc" ]; then
   mkdir -p "$WORK/nc4/out"
   curl -fsSL -o /tmp/nc4.tgz "$NC4_URL"
+  echo "$NC4_SHA256  /tmp/nc4.tgz" | sha256sum -c -
   rm -rf /tmp/nc4 && mkdir -p /tmp/nc4
   tar -xzf /tmp/nc4.tgz -C /tmp/nc4
   mv /tmp/nc4/arm-webos-linux-gnueabi_sdk-buildroot "$WORK/nc4/out/host"
+  if [ -x "$WORK/nc4/out/host/relocate-sdk.sh" ]; then
+    "$WORK/nc4/out/host/relocate-sdk.sh" || true
+  fi
   rm -rf /tmp/nc4 /tmp/nc4.tgz
 fi
 
@@ -56,22 +76,15 @@ if [ ! -d "$WORK/firefox/dom/media/platforms" ]; then
   mv "$WORK/librewolf-153.0.3-1" "$WORK/firefox"
   rm -f "$WORK/lw.tar.gz"
 fi
-cd "$WORK/firefox"
 phase "port patches"
-for p in "$SRC"/build/patches/*.patch; do
-  echo "-- $(basename "$p")"
-  patch -p1 --forward --no-backup-if-mismatch < "$p"
-done
+apply_patch_series "$WORK/firefox" "$SRC"/build/patches/*.patch
 phase "decoder module"
 sh "$REPO_ROOT/decoder/scripts/apply-to-gecko.sh" "$WORK/firefox"
 
 # 5. adapter patches on the port source and adapter build
 phase "adapter"
-cd "$SRC"
-for p in "$REPO_ROOT"/adapter/patches/*.patch "$REPO_ROOT"/decoder/gecko/patches-adapter-webos-xdg-hole.patch; do
-  echo "-- $(basename "$p")"
-  patch -p1 --forward --no-backup-if-mismatch < "$p"
-done
+apply_patch_series "$SRC" "$REPO_ROOT"/adapter/patches/*.patch \
+  "$REPO_ROOT"/decoder/gecko/patches-adapter-webos-xdg-hole.patch
 # default CROSS=arm32 uses $SRC/build/arm32-cross.ini -> /work/sysroot-armel, clang-19
 OUT="$SRC/app/firefox-runtime" bash build/build-adapter.sh
 
@@ -109,14 +122,23 @@ phase "package"
 # 9. runtime assembly (port script, arm32 layout)
 phase "assemble runtime"
 TOOLCHAIN=arm32 OUT="$WORK/app/firefox-runtime" PACK=0 bash "$SRC/build/assemble-runtime.sh"
+python3 "$REPO_ROOT/build/check-glibc.py" "$WORK/app/firefox-runtime" 2.28
+
+# 9b. replace the port's hardcoded app id in runtime caches and launcher source
+sed -i "s/com\.github\.gprot42\.geckotv/$APP_ID/g" \
+  "$WORK/app/firefox-runtime/gdk-pixbuf/loaders.cache" \
+  "$WORK/app/firefox-runtime/gtk-immodules/immodules.cache"
 
 # 10. launcher + packaging files
 phase "packaging"
 APP="$WORK/app"
 cp "$SRC/app/geckotv.sh" "$SRC/app/diagnose.sh" "$APP/"
+sed -i "s/$PORT_ID/$APP_ID/g" "$APP/diagnose.sh"
+cp "$SRC/src/geckotv.c" "$WORK/geckotv.c"
+sed -i "s/$PORT_ID/$APP_ID/g" "$WORK/geckotv.c"
 NC4="$WORK/nc4/out/host"
 "$NC4/bin/arm-webos-linux-gnueabi-gcc" --sysroot="$NC4/arm-webos-linux-gnueabi/sysroot" \
-  -O2 -Wall -Wextra -std=c11 -o "$APP/geckotv" "$SRC/src/geckotv.c" -ldl
+  -O2 -Wall -Wextra -std=c11 -o "$APP/geckotv" "$WORK/geckotv.c" -ldl
 chmod 755 "$APP/geckotv" "$APP/geckotv.sh" "$APP/diagnose.sh"
 cp "$REPO_ROOT/packaging/appinfo.json" "$APP/appinfo.json"
 cp "$REPO_ROOT/packaging/icon.png" "$REPO_ROOT/packaging/largeIcon.png" "$APP/"
@@ -132,12 +154,15 @@ chmod -R a+rX "$APP"
 
 # 12. IPK + release artifacts
 phase "ipk"
-APP_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$APP/appinfo.json")
 VERSION=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$APP/appinfo.json")
 IPK="$OUT/${APP_ID}_${VERSION}_arm.ipk"
 python3 "$REPO_ROOT/build/pack-ipk.py" "$APP" "$IPK"
 python3 "$REPO_ROOT/build/make-release-artifacts.py" \
   --ipk "$IPK" --app-dir "$APP" --appinfo "$APP/appinfo.json" \
   --tag "$TAG" --repo "$REPO_FULL" --branch "$BRANCH" --out "$OUT"
+# Licence texts and source offer for the LGPL FFmpeg binaries in the runtime.
+cp "$REPO_ROOT/NOTICE.md" "$OUT/NOTICE.md"
+curl -fsSL -o "$OUT/COPYING.LGPLv2.1" https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt || true
+echo "FFmpeg 6.1.2 source: https://ffmpeg.org/releases/ffmpeg-6.1.2.tar.xz" > "$OUT/FFMPEG-SOURCE-OFFER.txt"
 ls -la "$OUT"
 echo BUILD_DONE
