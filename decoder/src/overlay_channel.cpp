@@ -52,7 +52,7 @@ bool ParseOverlayRect(const std::string& text, OverlayRect* out) {
       width > 8192 || height < 0 || height > 8192) {
     return false;
   }
-  /* Optional visibility flag: 1/0 or true/false, default visible. */
+  /* Optional visibility flag: 1/0, true/false or yes/no, default visible. */
   bool visible = true;
   std::string flag;
   if (stream >> flag) {
