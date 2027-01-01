@@ -47,6 +47,13 @@ if [ -n "$STDCXX_SO" ]; then
 fi
 rm -rf "$G11"
 
+# Debian 10 EGL headers lack PFNEGLGETPROCADDRESSPROC (used by gpuprobe).
+EGL_H="$SR/usr/include/EGL/egl.h"
+EGL_EXT="$SR/usr/include/EGL/eglext.h"
+if [ -f "$EGL_H" ] && ! grep -q PFNEGLGETPROCADDRESSPROC "$EGL_H" "$EGL_EXT" 2>/dev/null; then
+    printf '\n/* missing in Debian 10 EGL headers (used by gpuprobe) */\ntypedef __eglMustCastToProperFunctionPointerType (EGLAPIENTRYP PFNEGLGETPROCADDRESSPROC)(const char *procname);\n' >> "$EGL_H"
+fi
+
 python3 "$(dirname "$0")/relink-sysroot.py" "$SR"
 strings "$SR/lib/arm-linux-gnueabi/libc.so.6" | grep -m1 "GNU C Library" || true
 echo SYSROOT_DONE "$SR"

@@ -71,7 +71,7 @@ def add_tree(tar: tarfile.TarFile, root: Path, prefix: str) -> int:
                 if child.name in ("profile",) or child.suffix in (".sh",) or child.name in ("geckotv", "gpuprobe", "firefox", "firefox-bin"):
                     info.mode = 0o755
                 else:
-                    info.mode = 0o755 if (child.stat().st_mode & 0o111) else 0o644
+                    info.mode = 0o755 if (child.stat().st_mode & 0o100) else 0o644
                 tar.addfile(info, io.BytesIO(data))
                 total += len(data)
     walk(root, prefix)

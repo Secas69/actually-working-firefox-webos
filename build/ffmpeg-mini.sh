@@ -21,7 +21,7 @@ CC="clang-19 $CFLAGS"
 ./configure \
     --enable-cross-compile --target-os=linux --arch=arm --cpu=armv7-a \
     --cc="$CC" --ld="clang-19 $CFLAGS -fuse-ld=lld" \
-    --ar=llvm-ar-19 --ranlib=llvm-ranlib-19 \
+    --ar=llvm-ar-19 --ranlib=llvm-ranlib-19 --strip=llvm-strip-19 \
     --extra-cflags="-march=armv7-a -mthumb -mfpu=neon -mfloat-abi=softfp" \
     --prefix="$W/out" --enable-shared --disable-static --disable-programs --disable-doc \
     --disable-everything --disable-avdevice --disable-avformat --disable-avfilter \
