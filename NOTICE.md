@@ -25,7 +25,7 @@ contains and/or depends on:
 4. **NDL DirectMedia headers** (reverse-engineered API declarations, used by the
    decoder submodule) - from <https://github.com/webosbrew/tv-native-apis>,
    released under the Unlicense (the upstream repository is archived; the
-   successor is <https://github.com/webos-userland/webos-userland>).
+   successor is <https://github.com/webosbrew/webos-userland>).
 
 5. **Minimal FFmpeg 6.1.2 build** (H.264, AAC, MP3 decoders only) - compiled at
    build time from <https://ffmpeg.org>, licence LGPL-2.1+ with the build

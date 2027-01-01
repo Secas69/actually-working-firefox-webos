@@ -14,9 +14,12 @@ it for the runtime:
 2. **Frame answer pump**: answer virtual frame callbacks and buffer releases
    directly when the compositor does not answer display sync round trips.
 3. **Punch-through hole**: keep the video rectangle transparent in the
-   flat-mode window copy, read `WEBOS_NDL_HOLE`/`WEBOS_NDL_AREA`
-   (`third_party/webos-gecko-ndl-decoder/gecko/patches-adapter-webos-xdg-hole.patch`).
+   flat-mode window copy, read `WEBOS_NDL_HOLE` and, once implemented in
+   Phase 4, write `WEBOS_NDL_AREA` (the experimental hole patch already lives
+   in the decoder submodule:
+   `third_party/webos-gecko-ndl-decoder/gecko/patches-adapter-webos-xdg-hole.patch`).
 4. **Automatic window size**: use the panel resolution from the compositor
    output instead of a fixed 1280x720 default.
 
-Patch files are added with Phase 2.
+Adapter patch files are added in Phase 2; the experimental hole patch already
+lives in the decoder submodule.

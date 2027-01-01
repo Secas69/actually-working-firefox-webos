@@ -19,13 +19,15 @@ https://secas69.github.io/apps.json
 In the Homebrew Channel: **Settings -> Add repository** -> paste that URL ->
 refresh the app list -> install **Firefox**.
 
-## What this build ships with
+## What the build is configured to ship with
 
-Defaults are part of the package (`packaging/`), no manual setup on the TV:
+Target configuration (defaults live in `packaging/`, no manual setup on the TV;
+no release has been published yet, see Status):
 
-* **4K video with hardware decoding**: video streams are decoded and drawn by
-  the TV's NDL video plane (`third_party/webos-gecko-ndl-decoder`), not by the
-  CPU. Audio stays with Firefox' FFmpeg decoder.
+* **4K video with hardware decoding (target)**: video streams are to be
+  decoded and drawn by the TV's NDL video plane
+  (`third_party/webos-gecko-ndl-decoder`), not by the CPU. Audio stays with
+  Firefox' FFmpeg decoder.
 * **Panel resolution by default**: the browser window uses the panel's native
   resolution (read from the compositor output); no fixed 1280x720 default.
 * **Dark mode by default** (`browser.theme.*-theme`, `prefers-color-scheme`).
@@ -66,8 +68,9 @@ tracked in `docs/plan.md`:
 * Gecko is built without link dependencies on LG libraries; NDL is loaded with
   `dlopen` at runtime and the decoder module stays inactive (FFmpeg software
   fallback) when the TV does not provide it.
-* Software fallback: `media.webos.ndl.enabled = false` in
-  `<app>/profile/user.js` or the `00-webos-ndl.js` pref file.
+* Software fallback: `user_pref("media.webos.ndl.enabled", false);` in
+  `<app>/profile/user.js` (or set `pref("media.webos.ndl.enabled", false);` in
+  a pref file under `<runtime>/defaults/pref/`).
 * Logging: the launcher writes the Firefox processes' stderr to
   `<app>/profile/geckotv.log`; `MOZ_LOG=MediaDecoder:5,MediaFormatReader:5` can
   be set in `<app>/env`.
