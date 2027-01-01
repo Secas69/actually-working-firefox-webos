@@ -10,5 +10,5 @@ Files that are installed into the app package (`<app>/` on the TV):
 | `policies.json` | `<runtime>/distribution/policies.json` |
 | `env.template` | optional: copied to `<app>/env` and edited on the device |
 
-`icon.png` and `largeIcon.png` are referenced by `appinfo.json` and are added
-with the packaging work (Phase 2).
+`icon.png` and `largeIcon.png` are LibreWolf branding images (from the
+LibreWolf source tree, MPL-2.0) and are referenced by `appinfo.json`.

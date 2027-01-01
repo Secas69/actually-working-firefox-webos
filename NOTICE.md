@@ -9,11 +9,15 @@ contains and/or depends on:
    - Licence: GNU Affero General Public License v3.0 or later
      (SPDX: AGPL-3.0-or-later).
 
-2. **Firefox / Gecko ESR 153** - <https://www.mozilla.org/firefox/>
-   - Licence: Mozilla Public License 2.0. Gecko is compiled at build time from
-     the official source tree and is not stored in this repository.
-   - Firefox is a trademark of the Mozilla Foundation. This project is not
-     affiliated with or endorsed by Mozilla.
+2. **LibreWolf source tree** (`librewolf-153.0.3-1.source.tar.gz`, based on
+   Firefox ESR 153) - <https://codeberg.org/librewolf/source>,
+   <https://librewolf.net/>
+   - Licence: Mozilla Public License 2.0. LibreWolf and Gecko are compiled at
+     build time from the LibreWolf source release and are not stored in this
+     repository.
+   - Firefox and LibreWolf are trademarks of their respective owners. This
+     project is not affiliated with or endorsed by Mozilla or the LibreWolf
+     project.
 
 3. **Community port `webos-firefox`** (webOS launcher/adapter and build scripts)
    - Source: <https://github.com/gprot42/webos-firefox>

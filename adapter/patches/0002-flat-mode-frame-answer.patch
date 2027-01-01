@@ -1,0 +1,102 @@
+diff --git a/src/webos-xdg.c b/src/webos-xdg.c
+index 1a8e186..47bad3f 100644
+--- a/src/webos-xdg.c
++++ b/src/webos-xdg.c
+@@ -1851,6 +1851,8 @@ static struct wl_proxy *flat_frames_sent[FLAT_PENDING], *flat_releases_sent[FLAT
+ static int flat_frames_sent_n, flat_releases_sent_n;
+ static int flat_sync_inflight;
+ static long long flat_last_answer_ms;
++static long long flat_sync_started_ms;
++static long long flat_pending_since_ms;
+ static unsigned flat_frames_answered, flat_buffers_released, flat_frames_copied;
+ 
+ /* Both with ov_mu held. */
+@@ -1939,6 +1941,54 @@ static void flat_sync_done(void *data, struct wl_callback *cb, uint32_t serial)
+ 
+ static const struct wl_callback_listener flat_sync_listener = { flat_sync_done };
+ 
++/* Dirty fallback: answer pending releases and frame callbacks directly from the
++ * pump thread when the compositor's round trip does not come back. */
++static void flat_direct_answer(void)
++{
++    uint32_t t = (uint32_t)now_ms();
++    int budget;
++
++    for (;;) {
++        struct wl_proxy *buffer;
++        const struct wl_buffer_listener *l;
++
++        pthread_mutex_lock(&ov_mu);
++        if (!flat_releases_n) {
++            pthread_mutex_unlock(&ov_mu);
++            break;
++        }
++        buffer = flat_releases[0];
++        flat_pending_forget(flat_releases, &flat_releases_n, buffer);
++        pthread_mutex_unlock(&ov_mu);
++        l = wl_proxy_get_listener(buffer);
++        if (l && l->release)
++            l->release(wl_proxy_get_user_data(buffer), (struct wl_buffer *)buffer);
++        flat_buffers_released++;
++    }
++    for (budget = 8; budget > 0; budget--) {
++        struct wl_proxy *frame;
++        struct virt *v;
++        const struct wl_callback_listener *l;
++
++        pthread_mutex_lock(&ov_mu);
++        if (!flat_frames_n) {
++            pthread_mutex_unlock(&ov_mu);
++            break;
++        }
++        frame = flat_frames[0];
++        flat_pending_forget(flat_frames, &flat_frames_n, frame);
++        pthread_mutex_unlock(&ov_mu);
++        v = virt_get(frame);
++        if (!v || v->kind != V_FRAME || !v->listener)
++            continue;
++        l = v->listener;
++        if (l->done)
++            l->done(v->data, (struct wl_callback *)frame, t);
++        flat_frames_answered++;
++    }
++    (void)flat_frames_answered;
++}
++
+ /* With ov_mu held: start a round trip that answers what is pending. */
+ static void flat_answer_maybe(void)
+ {
+@@ -1955,6 +2005,7 @@ static void flat_answer_maybe(void)
+     flat_releases_sent_n = flat_releases_n;
+     flat_releases_n = 0;
+     flat_sync_inflight = 1;
++    flat_sync_started_ms = now_ms();
+     ov_inside = 1;
+     cb = wl_display_sync(g.display);
+     if (cb)
+@@ -1988,17 +2039,24 @@ static void *flat_pump(void *unused)
+ 
+     (void)unused;
+     for (;;) {
++        int direct = 0;
+         usleep(20 * 1000);
+         pthread_mutex_lock(&ov_mu);
+         if ((ov_dirty || ov_flat_test()) && ov_surface)
+             ov_update();
+-        flat_answer_maybe();
++        if (flat_frames_n || flat_releases_n)
++            direct = 1;
+         if (getenv("WEBOS_XDG_OV_DEBUG") && now_ms() - reported >= 5000) {
+             reported = now_ms();
+             log_msg("flat: %u frame callbacks answered, %u buffers released, %u frames copied",
+                     flat_frames_answered, flat_buffers_released, flat_frames_copied);
++            log_msg("flat: pending frames=%d releases=%d sent=%d/%d inflight=%d",
++                    flat_frames_n, flat_releases_n, flat_frames_sent_n, flat_releases_sent_n,
++                    flat_sync_inflight);
+         }
+         pthread_mutex_unlock(&ov_mu);
++        if (direct)
++            flat_direct_answer();
+     }
+     return NULL;
+ }

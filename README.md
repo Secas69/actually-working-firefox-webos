@@ -1,7 +1,8 @@
 # actually-working-firefox-webos
 
-Firefox for LG webOS TVs (homebrew), with hardware video decoding through the
-TV's media pipeline (`StarfishMediaAPIs` with an exported video window, per
+LibreWolf (LibreWolf 153, based on Firefox ESR 153) for LG webOS TVs
+(homebrew), with hardware video decoding through the TV's media pipeline
+(`StarfishMediaAPIs` with an exported video window, per
 `docs/phase1-results.md`) instead of CPU decoding.
 
 Target device: LG OLED TV (2021), webOS 6.3.2, glibc 2.28, 32-bit ARMv7 softfp,
@@ -21,7 +22,7 @@ https://secas69.github.io/apps.json
 ```
 
 In the Homebrew Channel: **Settings -> Add repository** -> paste that URL ->
-refresh the app list -> install **Firefox**.
+refresh the app list -> install **LibreWolf**.
 
 ## What the build is configured to ship with
 
@@ -54,7 +55,7 @@ no release has been published yet, see Status):
 | `decoder/` | Hardware video decoder for Gecko (AGPL-3.0-or-later), in-tree copy of `Secas69/webos-gecko-ndl-decoder`; NDL DirectMedia implementation to be reworked to `StarfishMediaAPIs` in Phase 2 |
 | `tools/` | Release tooling (manifest, `apps.json`, checksums) |
 | `docs/` | Project plan, requirements, Phase 1 device results |
-| `LICENSE` | AGPL-3.0-or-later (this project). Gecko and third-party parts keep their own licences, see `NOTICE.md` |
+| `LICENSE` | AGPL-3.0-or-later (this project). LibreWolf, Gecko and third-party parts keep their own licences, see `NOTICE.md` |
 
 ## Status
 
@@ -83,6 +84,7 @@ tracked in `docs/plan.md`:
 * Logging: the launcher writes the Firefox processes' stderr to
   `<app>/profile/geckotv.log`; `MOZ_LOG=MediaDecoder:5,MediaFormatReader:5` can
   be set in `<app>/env`.
-* The Gecko sources, build scripts and the Wayland adapter of the existing
-  community port are not redistributed in this repository; the build fetches
-  them at build time. See `NOTICE.md`.
+* The LibreWolf and Gecko sources, the build scripts and the Wayland adapter of
+  the existing community port are not redistributed in this repository; the
+  build (GitHub Actions) fetches them at build time. See `NOTICE.md` and
+  `build/README.md`.

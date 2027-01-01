@@ -27,8 +27,11 @@ repository.
 * Layout: `packaging/`, `build/`, `patches/`, `adapter/`, `decoder/`, `tools/`, `docs/`.
 * Decoder sources integrated in-tree under `decoder/` (copy of
   `Secas69/webos-gecko-ndl-decoder`).
-* Package defaults: `appinfo.json`, `prefs/00-webos.js`, `prefs/00-webos-ndl.js`,
-  `policies.json` (DuckDuckGo, uBlock Origin), `env.template`.
+* Package defaults: `appinfo.json` (app id `de.secas69.librewolf`),
+  `prefs/00-webos.js`, `prefs/00-webos-ndl.js`, `policies.json` (DuckDuckGo,
+  uBlock Origin), `env.template`, LibreWolf icons.
+* Source base: LibreWolf 153 source release (based on Firefox ESR 153),
+  fetched and built by the GitHub Actions release workflow (`build/`).
 
 ### Phase 1 - device dry-run (done; results in `docs/phase1-results.md`)
 
@@ -48,8 +51,9 @@ repository.
 
 ### Phase 2 - browser build with decoder
 
-* Build Firefox ESR 153, apply port patches, carry the decoder module and its
-  prefs.
+* Build LibreWolf 153 (Firefox ESR 153 base), apply port patches, carry the
+  decoder module and its prefs; automated in `.github/workflows/release.yml`
+  (`build/build.sh`) on a hosted runner.
 * Decoder rework from Phase 1 first: `StarfishMediaAPIs` (`libplayerAPIs.so.1`)
   + exported video window (`wl_webos_foreign`) instead of NDL DirectMedia;
   video rectangle from the Gecko overlay reported as the exported window's
@@ -61,7 +65,7 @@ repository.
 * Add the minimal FFmpeg 6.1.2 runtime libraries (FFmpeg audio decoder stays as
   fallback and for codecs Starfish does not carry; Starfish audio decision per
   Phase 1 gate 3).
-* Package the IPK (new app id `de.secas69.firefox`).
+* Package the IPK (app id `de.secas69.librewolf`, title LibreWolf).
 
 ### Phase 3 - packaged defaults
 
@@ -90,7 +94,8 @@ repository.
 ### Phase 5 - release pipeline and Homebrew index
 
 * Release tooling: IPK, manifest (`ipkUrl`, `ipkHash.sha256`, `ipkSize`,
-  `installedSize`), `apps.json`, GitHub release `v1.0.0`.
+  `installedSize`), `apps.json`, GitHub release `v1.0.0`; produced by
+  `.github/workflows/release.yml` on tag push or manual dispatch.
 * `Secas69/Secas69.github.io/apps.txt`: point to the new repository's release
   index.
 * Test fresh install and update via the Homebrew Channel.
