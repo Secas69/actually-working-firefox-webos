@@ -25,8 +25,13 @@ def main() -> int:
         with open(path, "rb") as f:
             if f.read(4) != b"\x7fELF":
                 continue
-        out = subprocess.run(["objdump", "-T", str(path)], capture_output=True, text=True).stdout
-        vers = re.findall(r"GLIBC_(\d+\.\d+)", out)
+        proc = subprocess.run(
+            ["readelf", "--dyn-syms", "--wide", str(path)],
+            capture_output=True, text=True)
+        if proc.returncode != 0:
+            print(f"OFFENDER: readelf failed on {path}: {proc.stderr.strip()}", file=sys.stderr)
+            return 1
+        vers = re.findall(r"GLIBC_(\d+(?:\.\d+)+)", proc.stdout)
         if not vers:
             continue
         top = max(vers, key=version_key)

@@ -35,8 +35,8 @@ contains and/or depends on:
 5. **Minimal FFmpeg 6.1.2 build** (H.264, AAC, MP3 decoders only) - compiled at
    build time from <https://ffmpeg.org>, licence LGPL-2.1+ with the build
    options used (no GPL components enabled). The package redistributes FFmpeg
-   binaries under LGPL-2.1+; its licence text and source offer must be included
-   in the release (Phase 5).
+   binaries under LGPL-2.1+; the release attaches the licence text
+   (COPYING.LGPLv2.1) and the source offer (FFMPEG-SOURCE-OFFER.txt).
 
 6. **uBlock Origin** (browser extension, GPL-3.0) - installed from
    addons.mozilla.org by Firefox via enterprise policy; not part of this

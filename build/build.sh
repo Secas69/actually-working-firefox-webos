@@ -14,7 +14,7 @@ REPO_FULL=${GITHUB_REPOSITORY:-Secas69/actually-working-firefox-webos}
 BRANCH=${BRANCH:-main}
 OUT="$REPO_ROOT/out"
 APP_ID=de.secas69.librewolf
-PORT_ID=com.github.gprot42.geckotv
+PORT_ID_RE='com\.github\.gprot42\.geckotv'
 
 PORT_URL=https://github.com/gprot42/webos-firefox.git
 PORT_COMMIT=0e2693762504ddc9a482647d2b3b55baee7138c8
@@ -86,15 +86,19 @@ sh "$REPO_ROOT/decoder/scripts/apply-to-gecko.sh" "$WORK/firefox"
 phase "adapter"
 apply_patch_series "$SRC" "$REPO_ROOT"/adapter/patches/*.patch \
   "$REPO_ROOT"/decoder/gecko/patches-adapter-webos-xdg-hole.patch
+sed -i "s/$PORT_ID_RE/$APP_ID/g" "$SRC/src/webos-xdg.c" "$SRC/src/gpuprobe.c"
 # default CROSS=arm32 uses $SRC/build/arm32-cross.ini -> /work/sysroot-armel, clang-19
 OUT="$SRC/app/firefox-runtime" bash build/build-adapter.sh
 
-# 6. static libstdc++ support object
+# 6. static libstdc++ support objects (port support.c + glibc-2.28 shims)
 phase "stdcxx support"
 mkdir -p "$WORK/stdcxx-static"
-clang-19 --target=arm-linux-gnueabi --sysroot="$WORK/sysroot-armel" -march=armv7-a -mthumb \
-  -mfpu=neon -mfloat-abi=softfp -fPIC -O2 -c "$SRC/build/stdcxx-static/support.c" \
-  -o "$WORK/stdcxx-static/support.o"
+CXX_SUPPORT_FLAGS="--target=arm-linux-gnueabi --sysroot=$WORK/sysroot-armel -march=armv7-a -mthumb -mfpu=neon -mfloat-abi=softfp -fPIC -O2"
+clang-19 $CXX_SUPPORT_FLAGS -c "$SRC/build/stdcxx-static/support.c" -o "$WORK/stdcxx-static/support.o"
+clang-19 $CXX_SUPPORT_FLAGS -c "$REPO_ROOT/build/webos-glibc-shims.c" -o "$WORK/stdcxx-static/webos-shims.o"
+if ! grep -q 'webos-shims.o' "$SRC/build/mozconfig-arm32"; then
+  sed -i "s|/work/stdcxx-static/support.o|/work/stdcxx-static/support.o /work/stdcxx-static/webos-shims.o|" "$SRC/build/mozconfig-arm32"
+fi
 
 # 7. Rust toolchain + cbindgen
 phase "rust"
@@ -126,7 +130,6 @@ phase "package"
 # 9. runtime assembly (port script, arm32 layout)
 phase "assemble runtime"
 TOOLCHAIN=arm32 OUT="$WORK/app/firefox-runtime" PACK=0 bash "$SRC/build/assemble-runtime.sh"
-python3 "$REPO_ROOT/build/check-glibc.py" "$WORK/app/firefox-runtime" 2.28
 
 # 9b. replace the port's hardcoded app id in runtime caches and launcher source
 sed -i "s/com\.github\.gprot42\.geckotv/$APP_ID/g" \
@@ -137,9 +140,9 @@ sed -i "s/com\.github\.gprot42\.geckotv/$APP_ID/g" \
 phase "packaging"
 APP="$WORK/app"
 cp "$SRC/app/geckotv.sh" "$SRC/app/diagnose.sh" "$APP/"
-sed -i "s/$PORT_ID/$APP_ID/g" "$APP/diagnose.sh"
+sed -i "s/$PORT_ID_RE/$APP_ID/g" "$APP/diagnose.sh"
 cp "$SRC/src/geckotv.c" "$WORK/geckotv.c"
-sed -i "s/$PORT_ID/$APP_ID/g" "$WORK/geckotv.c"
+sed -i "s/$PORT_ID_RE/$APP_ID/g" "$WORK/geckotv.c"
 NC4="$WORK/nc4/out/host"
 "$NC4/bin/arm-webos-linux-gnueabi-gcc" --sysroot="$NC4/arm-webos-linux-gnueabi/sysroot" \
   -O2 -Wall -Wextra -std=c11 -o "$APP/geckotv" "$WORK/geckotv.c" -ldl
@@ -149,12 +152,14 @@ cp "$REPO_ROOT/packaging/icon.png" "$REPO_ROOT/packaging/largeIcon.png" "$APP/"
 mkdir -p "$APP/firefox-runtime/defaults/pref" "$APP/firefox-runtime/distribution"
 cp "$REPO_ROOT"/packaging/prefs/*.js "$APP/firefox-runtime/defaults/pref/"
 cp "$REPO_ROOT/packaging/policies.json" "$APP/firefox-runtime/distribution/policies.json"
-mkdir -p "$APP/profile" && chmod 777 "$APP/profile"
+cp "$REPO_ROOT/packaging/env.template" "$APP/env.template"
+rm -rf "$APP/profile" && mkdir -p "$APP/profile" && chmod 777 "$APP/profile"
 
 # 11. minimal FFmpeg runtime libraries (audio decoding, software fallback)
 phase "ffmpeg mini"
 SR="$WORK/sysroot-armel" OUT="$APP/firefox-runtime" bash "$REPO_ROOT/build/ffmpeg-mini.sh"
 chmod -R a+rX "$APP"
+python3 "$REPO_ROOT/build/check-glibc.py" "$APP" 2.28
 
 # 12. IPK + release artifacts
 phase "ipk"
@@ -166,7 +171,9 @@ python3 "$REPO_ROOT/build/make-release-artifacts.py" \
   --tag "$TAG" --repo "$REPO_FULL" --branch "$BRANCH" --out "$OUT"
 # Licence texts and source offer for the LGPL FFmpeg binaries in the runtime.
 cp "$REPO_ROOT/NOTICE.md" "$OUT/NOTICE.md"
-curl -fsSL -o "$OUT/COPYING.LGPLv2.1" https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt || true
-echo "FFmpeg 6.1.2 source: https://ffmpeg.org/releases/ffmpeg-6.1.2.tar.xz" > "$OUT/FFMPEG-SOURCE-OFFER.txt"
+cp "$REPO_ROOT/LICENSE" "$OUT/LICENSE"
+curl -fsSL -o "$OUT/COPYING.LGPLv2.1" https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+test -s "$OUT/COPYING.LGPLv2.1"
+echo "FFmpeg 6.1.2 source: https://ffmpeg.org/releases/ffmpeg-6.1.2.tar.xz (sha256 3b624649725ecdc565c903ca6643d41f33bd49239922e45c9b1442c63dca4e38)" > "$OUT/FFMPEG-SOURCE-OFFER.txt"
 ls -la "$OUT"
 echo BUILD_DONE

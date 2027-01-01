@@ -54,15 +54,19 @@ def main() -> int:
     (out / f"{app_id}.manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
     index = {
+        "pools": [
+            {"id": "main", "title": "Main", "description": "Main repository"}
+        ],
         "packages": [
             {
                 "id": app_id,
                 "title": info.get("title", app_id),
                 "iconUri": icon_uri,
                 "manifestUrl": f"{base}/{app_id}.manifest.json",
+                "pool": "main",
                 "shortDescription": info.get("appDescription", ""),
             }
-        ]
+        ],
     }
     (out / "apps.json").write_text(json.dumps(index, indent=2) + "\n")
     (out / f"{ipk_name}.sha256").write_text(f"{sha}  {ipk_name}\n")

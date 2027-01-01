@@ -74,5 +74,9 @@ pref("browser.fullscreen.autohide", false);
 pref("browser.startup.homepage", "about:blank");
 pref("startup.homepage_welcome_url", "");
 pref("browser.newtabpage.enabled", false);
+// No Safe Browsing phoning home on a TV appliance.
+pref("browser.safebrowsing.malware.enabled", false);
+pref("browser.safebrowsing.phishing.enabled", false);
+pref("browser.safebrowsing.downloads.enabled", false);
 // Marionette "recommended" test preferences must never be applied.
 pref("remote.prefs.recommended", false);

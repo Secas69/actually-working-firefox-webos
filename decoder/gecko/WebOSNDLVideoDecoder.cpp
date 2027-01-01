@@ -22,7 +22,7 @@ namespace {
 
 const char* NdlAppId() {
   const char* app_id = getenv("APPID");
-  return app_id && *app_id ? app_id : "com.webos.app.browser";
+  return app_id && *app_id ? app_id : "de.secas69.librewolf";
 }
 
 #define NDL_LOG(fmt, ...)                                     \

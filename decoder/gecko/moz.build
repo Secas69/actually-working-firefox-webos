@@ -6,13 +6,13 @@ EXPORTS += [
 ]
 
 UNIFIED_SOURCES += [
-    "WebOSNDLDecoderModule.cpp",
-    "WebOSNDLVideoDecoder.cpp",
-    "WebOSNDLVideoOverlay.cpp",
     "annexb.cpp",
     "ndl_api.cpp",
     "ndl_pipeline.cpp",
     "overlay_channel.cpp",
+    "WebOSNDLDecoderModule.cpp",
+    "WebOSNDLVideoDecoder.cpp",
+    "WebOSNDLVideoOverlay.cpp",
 ]
 
 include("/ipc/chromium/chromium-config.mozbuild")

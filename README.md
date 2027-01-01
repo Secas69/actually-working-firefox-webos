@@ -14,8 +14,9 @@ available there.
 
 ## Installation (webOS Homebrew Channel)
 
-The app is planned to be published through the Homebrew repository index
-(Phase 5; no release has been published yet):
+The app is published through the Homebrew repository index (manual
+`apps.txt` entry in `Secas69/Secas69.github.io` pointing to this repository's
+release `apps.json`; the release itself is built by GitHub Actions):
 
 ```
 https://secas69.github.io/apps.json

@@ -53,10 +53,16 @@ def add_tree(tar: tarfile.TarFile, root: Path, prefix: str) -> int:
                 continue
             if child.suffix in SKIP_SUFFIXES:
                 continue
-            if child.is_dir():
+            if child.is_symlink():
+                if not child.exists():
+                    continue
+                info = tarfile.TarInfo(arc_child)
+                info.type = tarfile.SYMTYPE
+                info.linkname = os.readlink(child)
+                info.mtime = int(child.lstat().st_mtime)
+                tar.addfile(info)
+            elif child.is_dir():
                 walk(child, arc_child)
-            elif child.is_symlink() and not child.exists():
-                continue
             else:
                 data = child.read_bytes()
                 info = tarfile.TarInfo(arc_child)
@@ -83,7 +89,7 @@ def main() -> int:
 
     data_buf = io.BytesIO()
     installed = 0
-    with tarfile.open(fileobj=data_buf, mode="w") as tar:
+    with tarfile.open(fileobj=data_buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
         now = int(time.time())
         # Parent directories and the package registry entry
         # (usr/palm/packages/<id>/packageinfo.json), as ares-package writes it.
@@ -116,7 +122,7 @@ def main() -> int:
         "webOS-Packager-Version: github-actions\n"
     ).encode()
     ctl_buf = io.BytesIO()
-    with tarfile.open(fileobj=ctl_buf, mode="w") as tar:
+    with tarfile.open(fileobj=ctl_buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
         ti = tarfile.TarInfo("control")
         ti.size = len(control)
         ti.mode = 0o644

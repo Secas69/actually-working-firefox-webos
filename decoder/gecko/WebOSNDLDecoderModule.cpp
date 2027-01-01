@@ -9,6 +9,7 @@
 #include <mutex>
 
 #include "WebOSNDLVideoDecoder.h"
+#include "nsString.h"
 #include "mozilla/StaticPrefs_media.h"
 
 /* Portable NDL core, copied next to this file by scripts/apply-to-gecko.sh. */

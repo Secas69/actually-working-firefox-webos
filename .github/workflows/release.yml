@@ -76,10 +76,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
-                 --title "LibreWolf for webOS $TAG" \
-                 --notes "Automated LibreWolf webOS build from $(git rev-parse --short HEAD).
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+              --title "LibreWolf for webOS $TAG" \
+              --notes "Automated LibreWolf webOS build from $(git rev-parse --short HEAD).
 
           Bundles FFmpeg 6.1.2 libraries (LGPL-2.1-or-later): license text and source offer are attached (COPYING.LGPLv2.1, FFMPEG-SOURCE-OFFER.txt)."
+          fi
           gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false
