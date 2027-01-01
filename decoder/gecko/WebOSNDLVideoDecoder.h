@@ -25,6 +25,7 @@
 #  include "mozilla/TaskQueue.h"
 #  include "nsTArray.h"
 
+#  include "annexb.h"
 #  include "ndl_pipeline.h"
 #  include "overlay_channel.h"
 
@@ -80,7 +81,7 @@ class WebOSNDLVideoDecoder final
 
   /* Created in Init(); after Init(), only touched on mTaskQueue. */
   std::unique_ptr<Listener> mListener;
-  webos_ndl::NdlVideoPipelinePtr mPipeline;
+  webos_ndl::NdlVideoPipelinePtr mPipeline{nullptr, nullptr};
   webos_ndl::ParameterSets mParameterSets;
   RefPtr<layers::Image> mPlaceholderImage;
   std::vector<uint8_t> mAnnexBBuffer;
