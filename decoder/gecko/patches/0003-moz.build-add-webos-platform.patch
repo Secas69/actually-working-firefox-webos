@@ -6,7 +6,7 @@ index 1bd4af5..b79f836 100644
  if CONFIG["MOZ_WMF"]:
      DIRS += ["wmf"]
  
-+if CONFIG["MOZ_WIDGET_GTK"]:
++if CONFIG["MOZ_WIDGET_TOOLKIT"] == "gtk":
 +    DIRS += ["webos"]
 +
  UNIFIED_SOURCES += [
