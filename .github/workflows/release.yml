@@ -1,0 +1,85 @@
+name: Release build
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create/update (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo apt-get clean
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/share/boost /usr/local/.ghcup /opt/google/chrome /opt/microsoft \
+            /usr/local/lib/node_modules /usr/local/share/chromium /usr/share/swift \
+            /usr/local/share/powershell /usr/share/miniconda || true
+          sudo docker image prune -af || true
+
+      - name: Redirect /work and /src to the large disk
+        run: |
+          df -h / /mnt 2>/dev/null || df -h /
+          sudo mkdir -p /mnt/work /mnt/src
+          sudo ln -sfn /mnt/work /work
+          sudo ln -sfn /mnt/src /src
+
+      - name: Install build packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential python3 python3-venv python3-dev git curl ca-certificates \
+            xz-utils zip unzip pkg-config cmake nodejs meson ninja-build file rsync \
+            gawk bison flex wget gnupg libwayland-bin wayland-protocols libglib2.0-bin \
+            binutils mmdebstrap fakechroot fakeroot debian-archive-keyring symlinks \
+            patch patchelf libffi-dev libexpat1-dev
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
+            | sudo gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-19 main" \
+            | sudo tee /etc/apt/sources.list.d/llvm-19.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-19 lld-19 llvm-19 libclang-19-dev
+          for t in ld.lld llvm-ar llvm-ranlib llvm-strip llvm-objcopy; do
+            sudo ln -sf "/usr/bin/${t}-19" "/usr/local/bin/${t}"
+          done
+          clang-19 --version | head -1
+          wayland-scanner --version
+
+      - name: Build
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          sudo -E env "PATH=$PATH" bash build/build.sh
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: librewolf-webos-${{ github.event.inputs.tag || github.ref_name }}
+          path: out/*
+          if-no-files-found: error
+
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" \
+                 --title "LibreWolf for webOS $TAG" \
+                 --notes "Automated LibreWolf webOS build from $(git rev-parse --short HEAD).
+
+          Bundles FFmpeg 6.1.2 libraries (LGPL-2.1-or-later): license text and source offer are attached (COPYING.LGPLv2.1, FFMPEG-SOURCE-OFFER.txt)."
+          gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber
