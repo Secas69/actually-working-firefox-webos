@@ -27,21 +27,28 @@ repository.
 * Package defaults: `appinfo.json`, `prefs/00-webos.js`, `prefs/00-webos-ndl.js`,
   `policies.json` (DuckDuckGo, uBlock Origin), `env.template`.
 
-### Phase 1 - NDL dry-run on a device (decision gate)
+### Phase 1 - device dry-run (done; results in `docs/phase1-results.md`)
 
-* Build `ndl_demo` (decoder repo) for the TV and run it as a launched native
-  app, because NDL requires foreground app state and a window.
-* Measure: 1080p50/60 H.264, 4K H.264/HEVC limits, PTS unit, pacing with
-  `--pace`, queue depth, flush behaviour.
-* Gate: confirm the `SupportsMimeType` behaviour from the decoder repository
-  (H.264 is always enabled, clamped by the media resource calculator limits or
-  3840x2160; HEVC only when the calculator reports limits; VP9/AV1 disabled)
-  and the real playback limits (4K H.264/HEVC) on the device.
+* Native test app with `ndl_demo` ran in a launched app context.
+* Result: NDL DirectMedia needs an SDL exported window, which fails in a
+  windowless native app, and `NDL_DirectMediaLoad` aborts the process; the WPE
+  port also avoids it (binds video to the app's main window and cuts page
+  layers).
+* Working interface on the device: `StarfishMediaAPIs` (`libplayerAPIs.so.1`)
+  with an exported video window id from `wl_webos_foreign` on the page's
+  surface; the compositor punches the video through below the page surface.
+* Gate: decoder module must be reworked from NDL DirectMedia to
+  StarfishMediaAPIs + exported window; the transparent-hole file exchange
+  becomes obsolete (the exported window region defines the video rectangle).
 
 ### Phase 2 - browser build with decoder
 
-* Build Firefox ESR 153, apply port patches, `scripts/apply-to-gecko.sh` from
-  the decoder repository, ship the decoder prefs.
+* Build Firefox ESR 153, apply port patches, carry the decoder module and its
+  prefs.
+* Decoder rework from Phase 1 first: `StarfishMediaAPIs` (`libplayerAPIs.so.1`)
+  + exported video window (`wl_webos_foreign`) instead of NDL DirectMedia;
+  video rectangle from the Gecko overlay reported as the exported window's
+  destination region.
 * Build the adapter library with the keyboard/frame/timeout fixes and the
   hole patch; place it as `libwayland-client.so.0` in the runtime.
 * Add the minimal FFmpeg 6.1.2 runtime libraries (audio decoding stays FFmpeg).
@@ -58,15 +65,16 @@ repository.
   addons.mozilla.org; fallback is a locally bundled XPI or uBlock Origin Lite.
 * `env` template with `WEBOS_NDL_HOLE`, `WEBOS_NDL_AREA`.
 
-### Phase 4 - punch-through completion
+### Phase 4 - punch-through integration
 
-* Adapter keeps the video rectangle transparent in the flat-mode window copy;
-  decoder gets the same rectangle for `NDL_DirectVideoSetArea`.
-* First version: rectangle = whole app window (fullscreen streams). Later:
-  report the actual video element rectangle.
-* Gate: if a transparent rectangle does not let the video plane through,
-  declare the surface non-opaque / cut the rectangle out; last resort is a
-  fullscreen-video mode.
+* Video window created on the page surface via `wl_webos_foreign` export; the
+  compositor punches the hardware video plane through below the page surface
+  (no transparent-hole file exchange needed).
+* First version: rectangle = whole page surface (fullscreen streams). Later:
+  report the actual video element rectangle as the exported window's
+  destination region.
+* Gate: confirm the compositor really keeps page layers above the hole; last
+  resort is a fullscreen-video mode.
 
 ### Phase 5 - release pipeline and Homebrew index
 

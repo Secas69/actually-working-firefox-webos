@@ -48,16 +48,18 @@ no release has been published yet, see Status):
 | `adapter/` | Patches for the webOS adapter library (`libwayland-client.so.0` replacement); the adapter sources are not redistributed (patch files are added in Phase 2) |
 | `third_party/webos-gecko-ndl-decoder` | Git submodule: NDL hardware video decoder for Gecko (AGPL-3.0-or-later) |
 | `tools/` | Release tooling (manifest, `apps.json`, checksums) |
-| `docs/` | Project plan and requirements |
+| `docs/` | Project plan, requirements, Phase 1 device results |
 | `LICENSE` | AGPL-3.0-or-later (this project). Gecko and third-party parts keep their own licences, see `NOTICE.md` |
 
 ## Status
 
-Phase 0 (repository and packaging scaffolding) is done. The following work is
+Phase 0 (repository and packaging scaffolding) and Phase 1 (device dry-run) are
+done; Phase 1 results are in `docs/phase1-results.md`. The following work is
 tracked in `docs/plan.md`:
 
-1. Device dry-run of the NDL decoder (`ndl_demo` in an app context), codec/limit
-   and PTS measurements.
+1. Phase 2: Firefox build with the decoder; the decoder must be reworked from
+   NDL DirectMedia to `StarfishMediaAPIs` (`libplayerAPIs.so.1`) with an
+   exported video window (`wl_webos_foreign`), as found in Phase 1.
 2. Firefox build with the decoder module and the patched adapter.
 3. Verification of the punch-through rectangle (video plane visible through a
    transparent area of the window).
