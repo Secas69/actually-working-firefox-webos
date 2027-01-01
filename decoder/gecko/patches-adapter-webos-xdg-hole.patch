@@ -1,7 +1,7 @@
-diff --git a/webos-xdg.c b/webos-xdg.c
-index 334bd87..2d57890 100755
---- a/webos-xdg.c
-+++ b/webos-xdg.c
+diff --git a/src/webos-xdg.c b/src/webos-xdg.c
+index 334bd87..2d57890 100644
+--- a/src/webos-xdg.c
++++ b/src/webos-xdg.c
 @@ -1585,6 +1585,80 @@ static void ov_blit(const struct ov_item *it, int32_t x0, int32_t y0)
      }
  }

@@ -1,5 +1,5 @@
 diff --git a/dom/media/platforms/moz.build b/dom/media/platforms/moz.build
-index 1bd4af5..b79f836 100755
+index 1bd4af5..b79f836 100644
 --- a/dom/media/platforms/moz.build
 +++ b/dom/media/platforms/moz.build
 @@ -49,6 +49,9 @@ DIRS += ["agnostic/bytestreams", "agnostic/eme", "agnostic/gmp", "omx"]

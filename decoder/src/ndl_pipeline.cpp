@@ -439,6 +439,9 @@ void NdlVideoPipeline::HandleLoadEvent(int type, long long num,
         break;
     }
     listener = listener_;
+    if (report_error) {
+      error_message_ = error_message;
+    }
   }
 
   if (listener) {

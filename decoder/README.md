@@ -196,11 +196,11 @@ them:
 1. Unit of the `pts` argument of `NDL_DirectVideoPlay`: public clients disagree
    between milliseconds and microseconds. Default is milliseconds, switch with
    `media.webos.ndl.pts-microseconds`.
-   Likewise `NDL_DirectMediaInit` is declared with one argument in the v2 header
-   and with two (resource released callback) in the shared header; the code
-   calls it with two arguments (`app_id` and a trampoline), which is safe for
-   both and turns a "resource released by the TV" notification into a decoder
-   error instead of a frozen picture.
+   Likewise `NDL_DirectMediaInit(app_id, cb)` is declared in
+   `NDL_directmedia_common.h` (included by the v2 header); the code calls it
+   with two arguments (`app_id` and a trampoline), which is safe for a
+   one-argument firmware implementation and turns a "resource released by the
+   TV" notification into a decoder error instead of a frozen picture.
 2. `NDL_DirectVideoGetRenderBufferLength` is documented by reverse-engineered
    headers as a frame count; observed values stay at 0-1 on several devices.
    The code treats failures and negative values as "unknown" and never blocks on

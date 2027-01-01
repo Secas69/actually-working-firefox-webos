@@ -8,7 +8,7 @@
 *.o
 *.so
 *.log
-tests/build/
+decoder/tests/build/
 __pycache__/
 /env
 /profile/
