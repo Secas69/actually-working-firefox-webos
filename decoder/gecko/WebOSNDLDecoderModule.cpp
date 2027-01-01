@@ -113,7 +113,7 @@ bool WebOSNDLDecoderModule::SupportsColorDepth(
 
 media::DecodeSupportSet WebOSNDLDecoderModule::SupportsMimeType(
     const nsACString& aMimeType, DecoderDoctorDiagnostics* aDiagnostics) const {
-  if (!DeviceDecodingEnabled() || !NdlLibraryAvailable()) {
+  if (!DeviceDecodingEnabled() || !NdlLibraryAvailable() || PipelineInUse()) {
     return media::DecodeSupportSet{};
   }
   const int videoType =

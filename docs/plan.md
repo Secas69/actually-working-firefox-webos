@@ -24,7 +24,7 @@ repository.
 ### Phase 0 - repository and packaging scaffolding (done)
 
 * New repository `Secas69/actually-working-firefox-webos`, AGPL-3.0-or-later.
-* Layout: `packaging/`, `build/`, `patches/`, `adapter/`, `tools/`, `docs/`.
+* Layout: `packaging/`, `build/`, `patches/`, `adapter/`, `decoder/`, `tools/`, `docs/`.
 * Decoder sources integrated in-tree under `decoder/` (copy of
   `Secas69/webos-gecko-ndl-decoder`).
 * Package defaults: `appinfo.json`, `prefs/00-webos.js`, `prefs/00-webos-ndl.js`,

@@ -2,7 +2,7 @@ diff --git a/modules/libpref/init/StaticPrefList.yaml b/modules/libpref/init/Sta
 index b42d260..c0baf5d 100755
 --- a/modules/libpref/init/StaticPrefList.yaml
 +++ b/modules/libpref/init/StaticPrefList.yaml
-@@ -12441,6 +12441,61 @@
+@@ -12441,6 +12441,60 @@
    mirror: always
  #endif
  
@@ -60,7 +60,6 @@ index b42d260..c0baf5d 100755
 +  value: 3
 +  mirror: always
 +#endif
-+
  
  - name: media.rdd-ffvpx.enabled
    type: RelaxedAtomicBool

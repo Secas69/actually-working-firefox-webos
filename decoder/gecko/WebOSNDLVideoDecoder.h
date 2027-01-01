@@ -78,7 +78,7 @@ class WebOSNDLVideoDecoder final
   const int mVideoType;
   const int mMaxFrameRate;
 
-  /* Created in Init(), only touched on mTaskQueue. */
+  /* Created in Init(); after Init(), only touched on mTaskQueue. */
   std::unique_ptr<Listener> mListener;
   webos_ndl::NdlVideoPipelinePtr mPipeline;
   webos_ndl::ParameterSets mParameterSets;
