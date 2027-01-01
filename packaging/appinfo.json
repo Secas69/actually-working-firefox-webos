@@ -1,0 +1,16 @@
+{
+  "id": "de.secas69.firefox",
+  "version": "1.0.0",
+  "vendor": "webOS Homebrew",
+  "type": "native",
+  "main": "geckotv",
+  "title": "Firefox",
+  "appDescription": "Firefox ESR 153 for webOS TV with NDL hardware video decoding.",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#12343b",
+  "useAllMouseButtons": true,
+  "useAllKeyboardKeys": true,
+  "disableBackHistoryAPI": true,
+  "requiredMemory": 700
+}

@@ -1,0 +1,34 @@
+# Third-party notices
+
+This repository (AGPL-3.0, see `LICENSE`) contains and/or depends on:
+
+1. **webos-gecko-ndl-decoder** (git submodule, `third_party/webos-gecko-ndl-decoder`)
+   - NDL DirectMedia hardware video decoder layer and Gecko platform decoder
+     module, own repository: <https://github.com/Secas69/webos-gecko-ndl-decoder>
+   - Licence: GNU Affero General Public License v3.0.
+
+2. **Firefox / Gecko ESR 153** - <https://www.mozilla.org/firefox/>
+   - Licence: Mozilla Public License 2.0. Gecko is compiled at build time from
+     the official source tree and is not stored in this repository.
+
+3. **Community port `webos-firefox`** (webOS launcher/adapter and build scripts)
+   - Source: <https://github.com/gprot42/webos-firefox>
+   - That repository carries no licence file; its sources are therefore not
+     redistributed here. The build process fetches them into a separate work
+     directory on the build machine and applies this repository's patches
+     there. No code of that project is copied into this repository.
+
+4. **NDL DirectMedia headers** (reverse-engineered API declarations, used by the
+   decoder submodule) - from <https://github.com/webosbrew/tv-native-apis>,
+   released under the Unlicense.
+
+5. **Minimal FFmpeg 6.1.2 build** (H.264, AAC, MP3 decoders only) - compiled at
+   build time from <https://ffmpeg.org>, licence LGPL-2.1+ with the build
+   options used (no GPL components enabled).
+
+6. **uBlock Origin** (browser extension, GPL-3.0) - installed from
+   addons.mozilla.org by Firefox via enterprise policy; not part of this
+   repository.
+
+7. **DuckDuckGo search settings** - only configuration data (URL template,
+   policy file); no DuckDuckGo code or assets are included.

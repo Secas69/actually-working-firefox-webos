@@ -1,0 +1,12 @@
+*.ipk
+*.manifest.json
+/apps.json
+/build/out/
+/build/work/
+/build/cache/
+/work/
+*.o
+*.so
+*.log
+tests/build/
+__pycache__/
