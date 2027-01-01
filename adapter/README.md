@@ -19,10 +19,10 @@ it for the runtime:
    has to create, place and close that exported window instead of keeping a
    rectangle transparent in the flat-mode window copy and exchanging
    `WEBOS_NDL_HOLE`/`WEBOS_NDL_AREA` files. The experimental hole patch is kept
-   only as a fallback (`third_party/webos-gecko-ndl-decoder/gecko/patches-adapter-webos-xdg-hole.patch`).
+   only as a fallback (`decoder/gecko/patches-adapter-webos-xdg-hole.patch`).
 4. **Automatic window size**: use the panel resolution from the compositor
    output instead of a fixed 1280x720 default.
 
 Adapter patch files are added in Phase 2 (including the `wl_webos_foreign`
-exported video window support); the experimental hole patch in the decoder
-submodule is obsolete per Phase 1 and kept only as a fallback.
+exported video window support); the experimental hole patch under `decoder/`
+is obsolete per Phase 1 and kept only as a fallback.

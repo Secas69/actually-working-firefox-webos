@@ -1,3 +1,0 @@
-[submodule "third_party/webos-gecko-ndl-decoder"]
-	path = third_party/webos-gecko-ndl-decoder
-	url = https://github.com/Secas69/webos-gecko-ndl-decoder.git

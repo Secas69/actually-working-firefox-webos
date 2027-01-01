@@ -3,7 +3,7 @@
 This repository is licensed under AGPL-3.0-or-later (see `LICENSE`). It
 contains and/or depends on:
 
-1. **webos-gecko-ndl-decoder** (git submodule, `third_party/webos-gecko-ndl-decoder`)
+1. **webos-gecko-ndl-decoder** (integrated copy under `decoder/`)
    - NDL DirectMedia hardware video decoder layer and Gecko platform decoder
      module, own repository: <https://github.com/Secas69/webos-gecko-ndl-decoder>
    - Licence: GNU Affero General Public License v3.0 or later
@@ -23,7 +23,7 @@ contains and/or depends on:
      there. No code of that project is copied into this repository.
 
 4. **NDL DirectMedia headers** (reverse-engineered API declarations, used by the
-   decoder submodule) - from <https://github.com/webosbrew/tv-native-apis>,
+   decoder sources) - from <https://github.com/webosbrew/tv-native-apis>,
    released under the Unlicense (the upstream repository is archived; the
    successor is <https://github.com/webosbrew/webos-userland>).
 

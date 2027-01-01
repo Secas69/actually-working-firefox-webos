@@ -5,7 +5,7 @@ No device identifiers are recorded here.
 
 ## Test setup
 
-* `ndl_demo` (decoder submodule, built for ARMv7 against the webOS SDK) was
+* `ndl_demo` (`decoder/tools/ndl-demo`, built for ARMv7 against the webOS SDK) was
   packaged as a native test app (`de.secas69.ndltest`, launcher script sets
   `APPID`, `WAYLAND_DISPLAY=wayland-0`, `XDG_RUNTIME_DIR=/tmp/xdg`) and started
   through the application manager, because NDL refuses to work from a plain

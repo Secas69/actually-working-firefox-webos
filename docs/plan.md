@@ -25,7 +25,8 @@ repository.
 
 * New repository `Secas69/actually-working-firefox-webos`, AGPL-3.0-or-later.
 * Layout: `packaging/`, `build/`, `patches/`, `adapter/`, `tools/`, `docs/`.
-* Decoder as git submodule (pinned commit).
+* Decoder sources integrated in-tree under `decoder/` (copy of
+  `Secas69/webos-gecko-ndl-decoder`).
 * Package defaults: `appinfo.json`, `prefs/00-webos.js`, `prefs/00-webos-ndl.js`,
   `policies.json` (DuckDuckGo, uBlock Origin), `env.template`.
 
@@ -108,7 +109,7 @@ repository.
 
 ### Phase 7 - maintenance
 
-* README, known limitations, decoder submodule updates, release tags.
+* README, known limitations, decoder updates under `decoder/`, release tags.
 
 ## Known limitations to document
 

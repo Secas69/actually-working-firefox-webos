@@ -31,9 +31,8 @@ no release has been published yet, see Status):
 * **4K video with hardware decoding (target)**: video streams are to be
   decoded and drawn by the TV's hardware video plane through
   `StarfishMediaAPIs` and an exported video window (`wl_webos_foreign`) in
-  `third_party/webos-gecko-ndl-decoder`, not by the CPU. Audio stays with
-  Firefox' FFmpeg decoder as fallback (Starfish audio AAC/OPUS decision in
-  Phase 2).
+  `decoder/`, not by the CPU. Audio stays with Firefox' FFmpeg decoder as
+  fallback (Starfish audio AAC/OPUS decision in Phase 2).
 * **Panel resolution by default**: the browser window uses the panel's native
   resolution (read from the compositor output); no fixed 1280x720 default.
 * **Dark mode by default** (`browser.theme.*-theme`, `prefers-color-scheme`).
@@ -50,9 +49,9 @@ no release has been published yet, see Status):
 |---|---|
 | `packaging/` | Files that go into the installed app: `appinfo.json`, default prefs (`prefs/`), enterprise policies (`policies.json`), `env.template` |
 | `build/` | Build recipe (Firefox ESR 153 + runtime + IPK). Details are filled in with the build integration work |
-| `patches/` | Placeholder for patches kept in this repository; Gecko patches live in the decoder submodule (`gecko/patches/`), adapter patches in `adapter/` |
+| `patches/` | Placeholder for patches kept in this repository; Gecko patches live in `decoder/gecko/patches/`, adapter patches in `adapter/` |
 | `adapter/` | Patches for the webOS adapter library (`libwayland-client.so.0` replacement); the adapter sources are not redistributed (patch files are added in Phase 2) |
-| `third_party/webos-gecko-ndl-decoder` | Git submodule: hardware video decoder for Gecko (AGPL-3.0-or-later); NDL DirectMedia implementation to be reworked to `StarfishMediaAPIs` in Phase 2 |
+| `decoder/` | Hardware video decoder for Gecko (AGPL-3.0-or-later), in-tree copy of `Secas69/webos-gecko-ndl-decoder`; NDL DirectMedia implementation to be reworked to `StarfishMediaAPIs` in Phase 2 |
 | `tools/` | Release tooling (manifest, `apps.json`, checksums) |
 | `docs/` | Project plan, requirements, Phase 1 device results |
 | `LICENSE` | AGPL-3.0-or-later (this project). Gecko and third-party parts keep their own licences, see `NOTICE.md` |
