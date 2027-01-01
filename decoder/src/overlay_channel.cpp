@@ -3,7 +3,6 @@
  */
 #include "overlay_channel.h"
 
-#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

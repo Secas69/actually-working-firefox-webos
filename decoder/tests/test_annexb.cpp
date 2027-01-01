@@ -215,8 +215,8 @@ void TestSplitH264() {
   const std::vector<uint8_t> sps = Bytes({0x67, 0x64, 0x00, 0x28});
   const std::vector<uint8_t> pps = Bytes({0x68, 0xee, 0x3c, 0x80});
   const std::vector<uint8_t> idr = Bytes({0x65, 0x88, 0x84, 0x21});
-  /* non-IDR slices: first_mb_in_slice == 0 (0x80 set), second slice of the
-   * same picture has a non-zero first_mb_in_slice (0x9a = 1001 1010). */
+  /* non-IDR slices: first_mb_in_slice == 0 sets bit 0x80 (0x9a = 1001 1010); a
+   * later slice of the same picture has a non-zero first_mb_in_slice (0x22). */
   const std::vector<uint8_t> slice_a = Bytes({0x41, 0x9a, 0x22});
   const std::vector<uint8_t> slice_b = Bytes({0x41, 0x22, 0x33});
   const std::vector<uint8_t> slice_c = Bytes({0x41, 0x9a, 0x44});

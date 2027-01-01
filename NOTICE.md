@@ -20,7 +20,8 @@ contains and/or depends on:
    - That repository carries no licence file; its sources are therefore not
      redistributed here. The build process fetches them into a separate work
      directory on the build machine and applies this repository's patches
-     there. No code of that project is copied into this repository.
+     there. Apart from the few context lines a unified diff needs, no code of
+     that project is copied into this repository.
 
 4. **NDL DirectMedia headers** (reverse-engineered API declarations, used by the
    decoder sources) - from <https://github.com/webosbrew/tv-native-apis>,

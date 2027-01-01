@@ -3,7 +3,6 @@
  */
 #include "annexb.h"
 
-#include <algorithm>
 #include <cstring>
 
 namespace webos_ndl {

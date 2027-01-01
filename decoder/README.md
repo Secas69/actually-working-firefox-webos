@@ -75,9 +75,10 @@ MediaFormatReader -> WebOSNDLVideoDecoder -> NdlVideoPipeline -> libNDL_directme
   | `APPID` | environment | webOS application id passed to `NDL_DirectMediaInit` |
 
   Without a compositor side the area defaults to the whole application window.
-  Strings are parsed as `x y w h [flag]` with `flag` being `0/1/true/false`; the
-  decoder side writes the hole file, the adapter patch reads it every frame, and
-  both sides only rewrite the file atomically (temp file plus rename).
+  Strings are parsed as `x y w h [flag]`: the decoder side accepts `0`/`1` and
+  the words `true`/`false`/`yes`/`no`; the adapter patch parses only the numeric
+  `0`/`1` flag the decoder writes. The decoder rewrites the hole file atomically
+  (temp file plus rename); the adapter patch only reads it.
 * Audio stays with Gecko's FFmpeg decoder; NDL is used for video only.
 
 Prefs added by patch `0002` (all under `#ifdef MOZ_WIDGET_GTK`, type

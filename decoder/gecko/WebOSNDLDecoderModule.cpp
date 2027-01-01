@@ -10,7 +10,6 @@
 
 #include "WebOSNDLVideoDecoder.h"
 #include "mozilla/StaticPrefs_media.h"
-#include "nsPrintfCString.h"
 
 /* Portable NDL core, copied next to this file by scripts/apply-to-gecko.sh. */
 #include "ndl_abi.h"
