@@ -29,6 +29,13 @@ mkdir -p "$SR/usr/include/arm-linux-gnueabi/c++"
 cp -a "$G11"/usr/include/arm-linux-gnueabi/c++/11 "$SR"/usr/include/arm-linux-gnueabi/c++/
 mkdir -p "$SR/usr/lib/gcc/arm-linux-gnueabi"
 cp -a "$G11"/usr/lib/gcc/arm-linux-gnueabi/11 "$SR"/usr/lib/gcc/arm-linux-gnueabi/
+# The Debian 12 libstdc++ headers were configured against glibc 2.36 and use
+# pthread_*_clock* functions that glibc 2.28 does not have; turn those off.
+CFG="$SR/usr/include/arm-linux-gnueabi/c++/11/bits/c++config.h"
+sed -i -e 's/^#define _GLIBCXX_USE_PTHREAD_COND_CLOCKWAIT 1/\/* glibc 2.28 target: disabled *\//' "$CFG"
+sed -i -e 's/^#define _GLIBCXX_USE_PTHREAD_MUTEX_CLOCKLOCK 1/\/* glibc 2.28 target: disabled *\//' "$CFG"
+sed -i -e 's/^#define _GLIBCXX_USE_PTHREAD_RWLOCK_CLOCKLOCK 1/\/* glibc 2.28 target: disabled *\//' "$CFG"
+grep -c "_GLIBCXX_USE_PTHREAD_.*CLOCK" "$CFG" || true
 # Shared libstdc++ for configure/link tests (GCC 11 symbols); the runtime
 # links libstdc++ statically, so the TV never needs it.
 STDCXX_SO=$(ls "$G11"/usr/lib/arm-linux-gnueabi/libstdc++.so.6.* 2>/dev/null | head -1 || true)

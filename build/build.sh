@@ -4,6 +4,7 @@
 # packaging defaults, IPK, Homebrew manifest and index.
 # Runs as root on ubuntu-24.04 (GitHub Actions) with /src and /work on disk.
 set -euo pipefail
+export HOME=/root
 
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=${WORK:-/work}
