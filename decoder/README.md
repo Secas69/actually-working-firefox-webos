@@ -8,6 +8,12 @@ firmware decodes them and draws the picture onto a hardware video plane behind
 the application window. There is no way to get decoded frames back into the
 process, and there is no V4L2/VA-API decoder on the device.
 
+Status note: the Phase 1 on-device results in the parent repository
+(`docs/phase1-results.md`) selected `StarfishMediaAPIs` + an exported
+`wl_webos_foreign` video window as the browser's hardware video path; this NDL
+DirectMedia implementation is the current backend and is disabled by default in
+the packaged build until that rework.
+
 This project provides:
 
 1. a portable C++ layer around NDL DirectMedia (dynamic loading, pipeline state
