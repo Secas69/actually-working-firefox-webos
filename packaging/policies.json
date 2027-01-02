@@ -28,15 +28,18 @@
     "Preferences": {
       "browser.theme.content-theme": {
         "Value": 0,
-        "Status": "locked"
+        "Status": "locked",
+        "Type": "number"
       },
       "browser.theme.toolbar-theme": {
         "Value": 0,
-        "Status": "locked"
+        "Status": "locked",
+        "Type": "number"
       },
       "layout.css.prefers-color-scheme.content-override": {
         "Value": 0,
-        "Status": "locked"
+        "Status": "locked",
+        "Type": "number"
       }
     }
   }

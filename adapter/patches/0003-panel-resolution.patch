@@ -1,5 +1,5 @@
---- a/src/webos-xdg.c	2027-01-02 03:14:06.918416246 +0100
-+++ b/src/webos-xdg.c	2027-01-02 03:14:06.946731248 +0100
+--- a/src/webos-xdg.c	2027-01-02 03:37:46.376650211 +0100
++++ b/src/webos-xdg.c	2027-01-02 03:37:46.405704493 +0100
 @@ -190,6 +190,7 @@
  
  static struct hook pointer_hooks[MAX_HOOK];
@@ -8,7 +8,7 @@
  static struct hook *focused_keys;
  /* GDK's wl_keyboard, the one whose key handler turns keys into typed text. */
  static struct hook *gdk_keys;
-@@ -4010,6 +4011,84 @@
+@@ -4010,6 +4011,91 @@
      keyboard_repeat,
  };
  
@@ -24,20 +24,27 @@
 +                       transform);
 +}
 +
-+/* Panel resolution by default: when WEBOS_XDG_SIZE is not set, the window is
-+ * sized to the current mode of the (first) compositor output. */
++/* Panel resolution by default: when WEBOS_XDG_SIZE is not set (or invalid),
++ * the window is sized to the current mode of the (first) compositor output.
++ * Software WebRender on webOS 5/6 is slow at 3840x2160, so the default is
++ * capped at 1920x1080 (docs/plan.md Phase 3 gate); WEBOS_XDG_SIZE overrides. */
 +static void output_mode(void *data, struct wl_output *output, uint32_t flags, int32_t width,
 +                        int32_t height, int32_t refresh)
 +{
 +    struct hook *hook = hook_find(output_hooks, output);
 +    const struct wl_output_listener *orig = hook ? hook->listener : NULL;
 +    const char *s = getenv("WEBOS_XDG_SIZE");
++    int ow = 0, oh = 0;
++    int forced = s && sscanf(s, "%dx%d", &ow, &oh) == 2 && ow >= 640 && oh >= 360 &&
++                 ow <= 3840 && oh <= 2160;
 +
-+    if ((!s || !*s) && (flags & WL_OUTPUT_MODE_CURRENT) && width >= 640 && height >= 360 &&
-+        width <= 3840 && height <= 2160) {
-+        if (win_w != width || win_h != height) {
-+            win_w = width;
-+            win_h = height;
++    if (!forced && !mapped_one && (flags & WL_OUTPUT_MODE_CURRENT) && width >= 640 &&
++        height >= 360 && width <= 3840 && height <= 2160) {
++        int w = width > 1920 ? 1920 : width;
++        int h = height > 1080 ? 1080 : height;
++        if (win_w != w || win_h != h) {
++            win_w = w;
++            win_h = h;
 +            log_msg("output mode %dx%d: window %dx%d", width, height, win_w, win_h);
 +        }
 +    }
@@ -93,7 +100,7 @@
  /* Writes "library+0xoffset" (or "[heap]+0x..", or "unmapped") for addr. */
  static void where_is(const void *addr, char *out, size_t n)
  {
-@@ -4079,8 +4158,11 @@
+@@ -4079,8 +4165,11 @@
      name = iface ? iface->name : "";
      v = virt_get(proxy);
      log_msg("listener %s", name);
@@ -107,7 +114,7 @@
                                        proxy);
          if (hook) {
              hook->proxy = proxy;
-@@ -4100,7 +4182,9 @@
+@@ -4100,7 +4189,9 @@
                  focused_keys = hook;
              *implementation = (void (**)(void))(!strcmp(name, "wl_pointer")
                                                      ? (void *)&pointer_wrapper

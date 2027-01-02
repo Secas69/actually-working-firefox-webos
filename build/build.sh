@@ -9,7 +9,7 @@ export HOME=/root
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 WORK=${WORK:-/work}
 SRC=${SRC:-/src}
-TAG=${TAG:-v1.0.0}
+TAG=${TAG:-v1.0.1}
 REPO_FULL=${GITHUB_REPOSITORY:-Secas69/actually-working-firefox-webos}
 BRANCH=${BRANCH:-main}
 OUT="$REPO_ROOT/out"
@@ -120,6 +120,8 @@ phase "configure"
 # "firefox" so the launcher and runtime assembly stay unchanged.
 sed -i 's/^MOZ_APP_NAME=librewolf$/MOZ_APP_NAME=firefox/' \
   "$WORK/firefox/browser/branding/librewolf/configure.sh"
+grep -qx 'MOZ_APP_NAME=firefox' "$WORK/firefox/browser/branding/librewolf/configure.sh" || {
+  echo "branding configure.sh: MOZ_APP_NAME not rewritten" >&2; exit 1; }
 if ! grep -q '^ac_add_options --with-branding=' "$SRC/build/mozconfig-arm32"; then
   echo 'ac_add_options --with-branding=browser/branding/librewolf' >> "$SRC/build/mozconfig-arm32"
 fi

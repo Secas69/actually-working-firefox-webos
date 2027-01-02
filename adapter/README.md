@@ -25,7 +25,8 @@ it for the runtime:
    output (wl_output mode) instead of the fixed 1280x720 default unless
    `WEBOS_XDG_SIZE` is set (`adapter/patches/0003-panel-resolution.patch`).
 
-The keyboard (`0001-on-screen-keyboard.patch`) and frame-answer
-(`0002-flat-mode-frame-answer.patch`) patches are applied by `build/build.sh`;
+The keyboard (`0001-on-screen-keyboard.patch`), frame-answer
+(`0002-flat-mode-frame-answer.patch`) and panel-resolution
+(`0003-panel-resolution.patch`) patches are applied by `build/build.sh`;
 `wl_webos_foreign` exported-window support for hardware video is still pending;
 the hole patch under `decoder/` is applied as a fallback only.

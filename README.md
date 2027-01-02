@@ -40,9 +40,10 @@ releases are built and published by GitHub Actions, see Status):
   `StarfishMediaAPIs` and an exported video window (`wl_webos_foreign`) in
   `decoder/`, not by the CPU. Audio stays with Firefox' FFmpeg decoder as
   fallback (Starfish audio AAC/OPUS decision in Phase 2).
-* **Panel resolution by default (target)**: the browser window is to use the
-  panel's native resolution (read from the compositor output); it currently
-  defaults to 1280x720 unless `WEBOS_XDG_SIZE` is set (see Status).
+* **Panel resolution by default**: the browser window follows the panel
+  resolution from the compositor output (`wl_output` mode; adapter patch
+  0003), capped at 1920x1080 because software WebRender is slow at 3840x2160
+  on webOS 5/6; `WEBOS_XDG_SIZE` overrides the size.
 * **Dark mode by default** (`browser.theme.*-theme`, `prefers-color-scheme`).
 * **DuckDuckGo as the default search engine** (enterprise policy).
 * **uBlock Origin pre-installed** (enterprise policy, force-installed from
@@ -75,10 +76,10 @@ The following work is tracked in `docs/plan.md`:
    by default in this release) with `StarfishMediaAPIs` (`libplayerAPIs.so.1`)
    and an exported video window (`wl_webos_foreign`), selected in Phase 1 (to
    be confirmed on the TV in Phase 2). Until then video decodes in software.
-2. Panel-resolution default in the adapter (the window currently defaults to
-   1280x720 unless `WEBOS_XDG_SIZE` is set) and the punch-through rectangle
-   verification (compositor punches the video plane through below the page
-   surface and keeps page layers above it).
+2. Punch-through rectangle verification (compositor punches the video plane
+   through below the page surface and keeps page layers above it; panel
+   resolution default from `wl_output` is in adapter patch 0003 and still needs
+   on-device confirmation).
 3. Acceptance tests on the TV (install and update via the Homebrew Channel).
 
 ## Notes
