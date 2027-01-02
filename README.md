@@ -1,9 +1,10 @@
 # actually-working-firefox-webos
 
 LibreWolf (LibreWolf 153, based on Firefox ESR 153) for LG webOS TVs
-(homebrew), with hardware video decoding through the TV's media pipeline
+(homebrew), targeting hardware video decoding through the TV's media pipeline
 (`StarfishMediaAPIs` with an exported video window, per
-`docs/phase1-results.md`) instead of CPU decoding.
+`docs/phase1-results.md`) instead of CPU decoding (this release still decodes
+in software, see Status).
 
 Target device: LG OLED TV (2021), webOS 6.3.2, glibc 2.28, 32-bit ARMv7 softfp,
 2.6 GB RAM. Other webOS 5 or newer TVs (webOS 5, 6 and 22-26) are
@@ -39,8 +40,9 @@ releases are built and published by GitHub Actions, see Status):
   `StarfishMediaAPIs` and an exported video window (`wl_webos_foreign`) in
   `decoder/`, not by the CPU. Audio stays with Firefox' FFmpeg decoder as
   fallback (Starfish audio AAC/OPUS decision in Phase 2).
-* **Panel resolution by default**: the browser window uses the panel's native
-  resolution (read from the compositor output); no fixed 1280x720 default.
+* **Panel resolution by default (target)**: the browser window is to use the
+  panel's native resolution (read from the compositor output); it currently
+  defaults to 1280x720 unless `WEBOS_XDG_SIZE` is set (see Status).
 * **Dark mode by default** (`browser.theme.*-theme`, `prefers-color-scheme`).
 * **DuckDuckGo as the default search engine** (enterprise policy).
 * **uBlock Origin pre-installed** (enterprise policy, force-installed from

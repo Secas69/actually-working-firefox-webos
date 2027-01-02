@@ -21,8 +21,8 @@ it for the runtime:
    rectangle transparent in the flat-mode window copy and exchanging
    `WEBOS_NDL_HOLE`/`WEBOS_NDL_AREA` files. The experimental hole patch is kept
    only as a fallback (`decoder/gecko/patches-adapter-webos-xdg-hole.patch`).
-4. **Automatic window size**: use the panel resolution from the compositor
-   output instead of a fixed 1280x720 default.
+4. **Automatic window size** (pending): use the panel resolution from the
+   compositor output instead of the current fixed 1280x720 default.
 
 The keyboard (`0001-on-screen-keyboard.patch`) and frame-answer
 (`0002-flat-mode-frame-answer.patch`) patches are applied by `build/build.sh`;
