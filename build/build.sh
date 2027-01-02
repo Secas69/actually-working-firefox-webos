@@ -57,7 +57,7 @@ git -C "$SRC" checkout -q "$PORT_COMMIT"
 phase "nc4 sdk"
 if [ ! -x "$WORK/nc4/out/host/bin/arm-webos-linux-gnueabi-gcc" ]; then
   mkdir -p "$WORK/nc4/out"
-  curl -fsSL -o /tmp/nc4.tgz "$NC4_URL"
+  curl -fsSL --max-time 900 --retry 3 -o /tmp/nc4.tgz "$NC4_URL"
   echo "$NC4_SHA256  /tmp/nc4.tgz" | sha256sum -c -
   rm -rf /tmp/nc4 && mkdir -p /tmp/nc4
   tar -xzf /tmp/nc4.tgz -C /tmp/nc4
@@ -71,7 +71,7 @@ fi
 # 4. LibreWolf source tree + port patches + decoder module
 phase "librewolf source"
 if [ ! -d "$WORK/firefox/dom/media/platforms" ]; then
-  curl -fsSL -o "$WORK/lw.tar.gz" "$LW_URL"
+  curl -fsSL --max-time 1800 --retry 3 -o "$WORK/lw.tar.gz" "$LW_URL"
   echo "$LW_SHA256  $WORK/lw.tar.gz" | sha256sum -c -
   tar -xzf "$WORK/lw.tar.gz" -C "$WORK"
   mv "$WORK/librewolf-153.0.3-1" "$WORK/firefox"
@@ -172,7 +172,7 @@ python3 "$REPO_ROOT/build/make-release-artifacts.py" \
 # Licence texts and source offer for the LGPL FFmpeg binaries in the runtime.
 cp "$REPO_ROOT/NOTICE.md" "$OUT/NOTICE.md"
 cp "$REPO_ROOT/LICENSE" "$OUT/LICENSE"
-curl -fsSL -o "$OUT/COPYING.LGPLv2.1" https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+curl -fsSL --max-time 60 --retry 3 -o "$OUT/COPYING.LGPLv2.1" https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
 test -s "$OUT/COPYING.LGPLv2.1"
 echo "FFmpeg 6.1.2 source: https://ffmpeg.org/releases/ffmpeg-6.1.2.tar.xz (sha256 3b624649725ecdc565c903ca6643d41f33bd49239922e45c9b1442c63dca4e38)" > "$OUT/FFMPEG-SOURCE-OFFER.txt"
 ls -la "$OUT"

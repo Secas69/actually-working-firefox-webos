@@ -11,7 +11,7 @@ V=6.1.2
 W=$(mktemp -d)
 cd "$W"
 FFMPEG_SHA256=3b624649725ecdc565c903ca6643d41f33bd49239922e45c9b1442c63dca4e38
-curl -fsSL -o ff.tar.xz "https://ffmpeg.org/releases/ffmpeg-$V.tar.xz"
+curl -fsSL --max-time 300 --retry 3 -o ff.tar.xz "https://ffmpeg.org/releases/ffmpeg-$V.tar.xz"
 echo "$FFMPEG_SHA256  ff.tar.xz" | sha256sum -c -
 tar xf ff.tar.xz
 cd "ffmpeg-$V"
