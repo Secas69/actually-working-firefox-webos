@@ -116,6 +116,13 @@ cbindgen --version
 
 # 8. Firefox build (LibreWolf tree, arm32 sysroot)
 phase "configure"
+# LibreWolf branding (display name LibreWolf); keep the executable name
+# "firefox" so the launcher and runtime assembly stay unchanged.
+sed -i 's/^MOZ_APP_NAME=librewolf$/MOZ_APP_NAME=firefox/' \
+  "$WORK/firefox/browser/branding/librewolf/configure.sh"
+if ! grep -q '^ac_add_options --with-branding=' "$SRC/build/mozconfig-arm32"; then
+  echo 'ac_add_options --with-branding=browser/branding/librewolf' >> "$SRC/build/mozconfig-arm32"
+fi
 if ! grep -q '^ac_add_options --host=' "$SRC/build/mozconfig-arm32"; then
   echo 'ac_add_options --host=x86_64-unknown-linux-gnu' >> "$SRC/build/mozconfig-arm32"
 fi

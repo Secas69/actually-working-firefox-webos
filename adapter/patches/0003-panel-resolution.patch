@@ -1,0 +1,120 @@
+--- a/src/webos-xdg.c	2027-01-02 03:14:06.918416246 +0100
++++ b/src/webos-xdg.c	2027-01-02 03:14:06.946731248 +0100
+@@ -190,6 +190,7 @@
+ 
+ static struct hook pointer_hooks[MAX_HOOK];
+ static struct hook keyboard_hooks[MAX_HOOK];
++static struct hook output_hooks[MAX_HOOK];
+ static struct hook *focused_keys;
+ /* GDK's wl_keyboard, the one whose key handler turns keys into typed text. */
+ static struct hook *gdk_keys;
+@@ -4010,6 +4011,84 @@
+     keyboard_repeat,
+ };
+ 
++static void output_geometry(void *data, struct wl_output *output, int32_t x, int32_t y,
++                            int32_t phys_width, int32_t phys_height, int32_t subpixel,
++                            const char *make, const char *model, int32_t transform)
++{
++    struct hook *hook = hook_find(output_hooks, output);
++    const struct wl_output_listener *orig = hook ? hook->listener : NULL;
++
++    if (orig && orig->geometry)
++        orig->geometry(data, output, x, y, phys_width, phys_height, subpixel, make, model,
++                       transform);
++}
++
++/* Panel resolution by default: when WEBOS_XDG_SIZE is not set, the window is
++ * sized to the current mode of the (first) compositor output. */
++static void output_mode(void *data, struct wl_output *output, uint32_t flags, int32_t width,
++                        int32_t height, int32_t refresh)
++{
++    struct hook *hook = hook_find(output_hooks, output);
++    const struct wl_output_listener *orig = hook ? hook->listener : NULL;
++    const char *s = getenv("WEBOS_XDG_SIZE");
++
++    if ((!s || !*s) && (flags & WL_OUTPUT_MODE_CURRENT) && width >= 640 && height >= 360 &&
++        width <= 3840 && height <= 2160) {
++        if (win_w != width || win_h != height) {
++            win_w = width;
++            win_h = height;
++            log_msg("output mode %dx%d: window %dx%d", width, height, win_w, win_h);
++        }
++    }
++    if (orig && orig->mode)
++        orig->mode(data, output, flags, width, height, refresh);
++}
++
++static void output_done(void *data, struct wl_output *output)
++{
++    struct hook *hook = hook_find(output_hooks, output);
++    const struct wl_output_listener *orig = hook ? hook->listener : NULL;
++
++    if (orig && orig->done)
++        orig->done(data, output);
++}
++
++static void output_scale(void *data, struct wl_output *output, int32_t factor)
++{
++    struct hook *hook = hook_find(output_hooks, output);
++    const struct wl_output_listener *orig = hook ? hook->listener : NULL;
++
++    if (orig && orig->scale)
++        orig->scale(data, output, factor);
++}
++
++static void output_name(void *data, struct wl_output *output, const char *name)
++{
++    struct hook *hook = hook_find(output_hooks, output);
++    const struct wl_output_listener *orig = hook ? hook->listener : NULL;
++
++    if (orig && orig->name)
++        orig->name(data, output, name);
++}
++
++static void output_description(void *data, struct wl_output *output, const char *description)
++{
++    struct hook *hook = hook_find(output_hooks, output);
++    const struct wl_output_listener *orig = hook ? hook->listener : NULL;
++
++    if (orig && orig->description)
++        orig->description(data, output, description);
++}
++
++static const struct wl_output_listener output_wrapper = {
++    output_geometry,
++    output_mode,
++    output_done,
++    output_scale,
++    output_name,
++    output_description,
++};
++
+ /* Writes "library+0xoffset" (or "[heap]+0x..", or "unmapped") for addr. */
+ static void where_is(const void *addr, char *out, size_t n)
+ {
+@@ -4079,8 +4158,11 @@
+     name = iface ? iface->name : "";
+     v = virt_get(proxy);
+     log_msg("listener %s", name);
+-    if (!strcmp(name, "wl_pointer") || !strcmp(name, "wl_keyboard")) {
+-        struct hook *hook = hook_slot(!strcmp(name, "wl_pointer") ? pointer_hooks : keyboard_hooks,
++    if (!strcmp(name, "wl_pointer") || !strcmp(name, "wl_keyboard") ||
++        !strcmp(name, "wl_output")) {
++        struct hook *hook = hook_slot(!strcmp(name, "wl_pointer") ? pointer_hooks
++                                      : !strcmp(name, "wl_keyboard") ? keyboard_hooks
++                                                                     : output_hooks,
+                                       proxy);
+         if (hook) {
+             hook->proxy = proxy;
+@@ -4100,7 +4182,9 @@
+                 focused_keys = hook;
+             *implementation = (void (**)(void))(!strcmp(name, "wl_pointer")
+                                                     ? (void *)&pointer_wrapper
+-                                                    : (void *)&keyboard_wrapper);
++                                                    : !strcmp(name, "wl_keyboard")
++                                                    ? (void *)&keyboard_wrapper
++                                                    : (void *)&output_wrapper);
+         } else {
+             log_msg("  no free hook slot: this %s is not wrapped", name);
+         }

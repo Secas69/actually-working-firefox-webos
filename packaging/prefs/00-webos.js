@@ -2,6 +2,7 @@
 // Installed as <runtime>/defaults/pref/00-webos.js (Firefox reads defaults/pref).
 
 // Dark mode by default: dark browser theme, dark content, dark page preference.
+pref("extensions.activeThemeID", "firefox-compact-dark@mozilla.org");
 pref("ui.systemUsesDarkTheme", 1);
 pref("layout.css.prefers-color-scheme.content-override", 0);
 pref("browser.theme.toolbar-theme", 0);

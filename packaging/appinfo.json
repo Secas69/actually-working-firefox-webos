@@ -1,6 +1,6 @@
 {
   "id": "de.secas69.librewolf",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "vendor": "webOS Homebrew",
   "type": "native",
   "main": "geckotv",
