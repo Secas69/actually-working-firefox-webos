@@ -51,7 +51,7 @@ rm -rf "$G11"
 EGL_H="$SR/usr/include/EGL/egl.h"
 EGL_EXT="$SR/usr/include/EGL/eglext.h"
 if [ -f "$EGL_H" ] && ! grep -q PFNEGLGETPROCADDRESSPROC "$EGL_H" "$EGL_EXT" 2>/dev/null; then
-    printf '\n/* missing in Debian 10 EGL headers (used by gpuprobe) */\ntypedef __eglMustCastToProperFunctionPointerType (EGLAPIENTRYP PFNEGLGETPROCADDRESSPROC)(const char *procname);\n' >> "$EGL_H"
+    printf '\n/* missing in Debian 10 EGL headers (used by gpuprobe) */\n#ifndef WEBOS_PFNEGLGETPROCADDRESSPROC\n#define WEBOS_PFNEGLGETPROCADDRESSPROC\ntypedef __eglMustCastToProperFunctionPointerType (EGLAPIENTRYP PFNEGLGETPROCADDRESSPROC)(const char *procname);\n#endif\n' >> "$EGL_H"
 fi
 
 python3 "$(dirname "$0")/relink-sysroot.py" "$SR"

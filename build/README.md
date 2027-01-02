@@ -37,8 +37,8 @@ What the workflow does (`build/build.sh`, run as root):
 
 ## Status
 
-The build script is written for the first CI run; the Phase 1 result (hardware
-video must use `StarfishMediaAPIs` with an exported `wl_webos_foreign` video
-window) is not yet implemented in the decoder module - the module builds with
-its current NDL DirectMedia backend and the NDL pref defaults to disabled until
-the rework.
+The build script has produced the published release `v1.0.0` in CI (run 10).
+The Phase 1 result (hardware video must use `StarfishMediaAPIs` with an
+exported `wl_webos_foreign` video window) is not yet implemented in the decoder
+module - the module builds with its current NDL DirectMedia backend and the NDL
+pref defaults to disabled until the rework.

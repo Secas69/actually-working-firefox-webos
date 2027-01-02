@@ -23,7 +23,7 @@ NC4_SHA256=6037927d651a0ee7721337af5ee23f015cde5cfac298cd457db9d5f3df6c56f6
 LW_URL=https://codeberg.org/api/packages/librewolf/generic/librewolf-source/153.0.3-1/librewolf-153.0.3-1.source.tar.gz
 LW_SHA256=ab4283ce8eb6765e9df0f4586b2f4fb0a05de186398f2b944f6f5c791541321f
 
-phase() { echo; echo "===== $(date -Is) $* ====="; df -h /work /mnt 2>/dev/null | tail -3 || true; free -m | head -2 || true; }
+phase() { echo; echo "===== $(date -Is) $* ====="; df -h /work /mnt 2>/dev/null | tail -3 || true; free -m | head -3 || true; }
 apply_patch_series() {
     local dir=$1; shift
     cd "$dir"

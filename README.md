@@ -19,7 +19,8 @@ The app is published through the Homebrew repository index
 `apps.json` of this repository through `apps.txt` in
 `Secas69/Secas69.github.io`) and the release asset itself
 (`https://github.com/Secas69/actually-working-firefox-webos/releases/latest/download/apps.json`).
-Releases are built and published by GitHub Actions:
+Releases are built and published by GitHub Actions. The index served to the
+Homebrew Channel is:
 
 ```
 https://secas69.github.io/apps.json
@@ -63,17 +64,20 @@ releases are built and published by GitHub Actions, see Status):
 
 ## Status
 
-Phase 0 (repository and packaging scaffolding) and Phase 1 (device dry-run) are
-done; Phase 1 results are in `docs/phase1-results.md`. The following work is
-tracked in `docs/plan.md`:
+Phase 0 (repository and packaging scaffolding), Phase 1 (device dry-run) and
+the release pipeline (release `v1.0.0` built by GitHub Actions, entry in the
+Homebrew index) are done; Phase 1 results are in `docs/phase1-results.md`.
+The following work is tracked in `docs/plan.md`:
 
-1. Phase 2: Firefox build with the decoder reworked from NDL DirectMedia to
-   `StarfishMediaAPIs` (`libplayerAPIs.so.1`) with an exported video window
-   (`wl_webos_foreign`), selected in Phase 1 (to be confirmed on the TV in
-   Phase 2), and with the patched adapter.
-2. Verification of the punch-through rectangle (compositor punches the video
-   plane through below the page surface and keeps page layers above it).
-3. Release pipeline, entry in the Homebrew index, acceptance tests on the TV.
+1. Hardware video decoder rework: replace the NDL DirectMedia backend (disabled
+   by default in this release) with `StarfishMediaAPIs` (`libplayerAPIs.so.1`)
+   and an exported video window (`wl_webos_foreign`), selected in Phase 1 (to
+   be confirmed on the TV in Phase 2). Until then video decodes in software.
+2. Panel-resolution default in the adapter (the window currently defaults to
+   1280x720 unless `WEBOS_XDG_SIZE` is set) and the punch-through rectangle
+   verification (compositor punches the video plane through below the page
+   surface and keeps page layers above it).
+3. Acceptance tests on the TV (install and update via the Homebrew Channel).
 
 ## Notes
 
