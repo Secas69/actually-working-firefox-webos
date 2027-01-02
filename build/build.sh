@@ -181,7 +181,7 @@ python3 "$REPO_ROOT/build/make-release-artifacts.py" \
 # Licence texts and source offer for the LGPL FFmpeg binaries in the runtime.
 cp "$REPO_ROOT/NOTICE.md" "$OUT/NOTICE.md"
 cp "$REPO_ROOT/LICENSE" "$OUT/LICENSE"
-curl -fsSL --max-time 60 --retry 3 -o "$OUT/COPYING.LGPLv2.1" https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+cp "$REPO_ROOT/packaging/licenses/LGPL-2.1.txt" "$OUT/COPYING.LGPLv2.1"
 test -s "$OUT/COPYING.LGPLv2.1"
 echo "FFmpeg 6.1.2 source: https://ffmpeg.org/releases/ffmpeg-6.1.2.tar.xz (sha256 3b624649725ecdc565c903ca6643d41f33bd49239922e45c9b1442c63dca4e38)" > "$OUT/FFMPEG-SOURCE-OFFER.txt"
 ls -la "$OUT"
